@@ -38,6 +38,15 @@ GROQ_FALLBACK_MODELS = [
     for item in os.getenv("GROQ_FALLBACK_MODELS", "openai/gpt-oss-120b,openai/gpt-oss-20b").split(",")
     if item.strip()
 ]
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY") or os.getenv("CLAUDE_API_KEY")
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
+CLAUDE_URL = os.getenv("ANTHROPIC_API_URL", "https://api.anthropic.com/v1/messages")
+ANTHROPIC_VERSION = os.getenv("ANTHROPIC_VERSION", "2023-06-01")
+CLAUDE_FALLBACK_MODELS = [
+    item.strip()
+    for item in os.getenv("CLAUDE_FALLBACK_MODELS", "claude-sonnet-5-5,claude-haiku-5-5").split(",")
+    if item.strip()
+]
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 GEMINI_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -48,7 +57,7 @@ GEMINI_FALLBACK_MODELS = [
 ]
 MAAYA_LLM_PROVIDERS = [
     item.strip().lower()
-    for item in os.getenv("MAAYA_LLM_PROVIDERS", "groq,gemini").split(",")
+    for item in os.getenv("MAAYA_LLM_PROVIDERS", "claude,groq,gemini").split(",")
     if item.strip()
 ]
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -666,7 +675,7 @@ def load_resume_context():
 RESUME_CONTEXT = load_resume_context()
 STRUCTURED_KNOWLEDGE = load_structured_knowledge()
 
-TRANSIENT_STATUS_CODES = {408, 409, 429, 500, 502, 503, 504}
+TRANSIENT_STATUS_CODES = {408, 409, 429, 500, 502, 503, 504, 529}
 
 
 def unique_models(models):
@@ -679,14 +688,24 @@ def unique_models(models):
 
 def configured_providers():
     providers = []
+    seen = set()
     for provider in MAAYA_LLM_PROVIDERS:
-        if provider == "groq" and GROQ_API_KEY:
+        if provider in {"claude", "anthropic"} and ANTHROPIC_API_KEY and "claude" not in seen:
+            seen.add("claude")
+            providers.append({
+                "name": "claude",
+                "model": CLAUDE_MODEL,
+                "models": unique_models([CLAUDE_MODEL, *CLAUDE_FALLBACK_MODELS]),
+            })
+        elif provider == "groq" and GROQ_API_KEY and "groq" not in seen:
+            seen.add("groq")
             providers.append({
                 "name": "groq",
                 "model": GROQ_MODEL,
                 "models": unique_models([GROQ_MODEL, *GROQ_FALLBACK_MODELS]),
             })
-        elif provider == "gemini" and GEMINI_API_KEY:
+        elif provider == "gemini" and GEMINI_API_KEY and "gemini" not in seen:
+            seen.add("gemini")
             providers.append({
                 "name": "gemini",
                 "model": GEMINI_MODEL,
@@ -812,7 +831,95 @@ def call_gemini(messages, temperature=0.35, models=None):
     raise ValueError("No Gemini models configured")
 
 
+def messages_to_claude_payload(messages):
+    """Split system prompts and normalize alternating user/assistant turns for Anthropic Messages API."""
+    system_parts = []
+    chat_messages = []
+
+    for message in messages:
+        role = message.get("role", "user")
+        content = (message.get("content") or "").strip()
+        if not content:
+            continue
+        if role == "system":
+            system_parts.append(content)
+            continue
+
+        normalized_role = "assistant" if role == "assistant" else "user"
+        if chat_messages and chat_messages[-1]["role"] == normalized_role:
+            chat_messages[-1]["content"] += f"\n\n{content}"
+        else:
+            chat_messages.append({"role": normalized_role, "content": content})
+
+    while chat_messages and chat_messages[0]["role"] != "user":
+        chat_messages.pop(0)
+
+    return "\n\n".join(system_parts), chat_messages
+
+
+@safe_trace("maaya_claude_call", run_type="llm")
+def call_claude_model(model, messages, temperature=0.35):
+    system_prompt, chat_messages = messages_to_claude_payload(messages)
+    if not chat_messages:
+        raise ValueError("No user messages provided for Claude")
+
+    body = {
+        "model": model,
+        "max_tokens": 900,
+        "temperature": temperature,
+        "messages": chat_messages,
+    }
+    if system_prompt:
+        body["system"] = system_prompt
+
+    response = requests.post(
+        CLAUDE_URL,
+        headers={
+            "x-api-key": ANTHROPIC_API_KEY,
+            "anthropic-version": ANTHROPIC_VERSION,
+            "content-type": "application/json",
+        },
+        json=body,
+        timeout=MAAYA_LLM_TIMEOUT,
+    )
+
+    if not response.ok:
+        raise requests.HTTPError(response.text[:800], response=response)
+
+    data = response.json()
+    blocks = data.get("content") or []
+    answer = "".join(
+        block.get("text", "")
+        for block in blocks
+        if block.get("type") == "text"
+    ).strip()
+    if not answer:
+        raise ValueError(f"Claude model {model} returned an empty answer")
+    return answer
+
+
+def call_claude(messages, temperature=0.35, models=None):
+    last_error = None
+    for model in unique_models(models or [CLAUDE_MODEL, *CLAUDE_FALLBACK_MODELS]):
+        try:
+            return call_claude_model(model, messages, temperature), model
+        except requests.HTTPError as error:
+            last_error = error
+            status_code = getattr(error.response, "status_code", None)
+            if status_code not in TRANSIENT_STATUS_CODES and status_code != 404:
+                raise
+        except (requests.RequestException, ValueError, KeyError) as error:
+            last_error = error
+            continue
+
+    if last_error:
+        raise last_error
+    raise ValueError("No Claude models configured")
+
+
 def call_provider(provider, messages, temperature):
+    if provider["name"] == "claude":
+        return call_claude(messages, temperature, provider.get("models"))
     if provider["name"] == "groq":
         return call_groq(messages, temperature, provider.get("models"))
     if provider["name"] == "gemini":

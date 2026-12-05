@@ -46,7 +46,7 @@ Maaya now uses a lightweight LLM gateway instead of calling only one model.
 Provider order is controlled by:
 
 ```env
-MAAYA_LLM_PROVIDERS=groq,gemini
+MAAYA_LLM_PROVIDERS=claude,groq,gemini
 MAAYA_LLM_TIMEOUT=18
 MAAYA_GATEWAY_RETRIES=1
 MAAYA_GATEWAY_RETRY_DELAY=0.25
@@ -54,10 +54,11 @@ MAAYA_GATEWAY_RETRY_DELAY=0.25
 
 Current supported providers:
 
-- `groq`: primary low-latency provider
-- `gemini`: fallback provider when configured
+- `claude` (or `anthropic` alias): primary Anthropic Claude provider (`claude-sonnet-5-5` with `claude-haiku-5-5` fallback)
+- `groq`: low-latency fallback provider
+- `gemini`: secondary fallback provider when configured
 
-If Groq fails due to timeout, rate limit, or upstream issues, Maaya tries Gemini before the frontend falls back to local knowledge. This should reduce how often users see `Local Knowledge Mode`.
+If Claude fails due to timeout, rate limit, or upstream issues (or if `ANTHROPIC_API_KEY` is not set), Maaya automatically falls back to Groq and then Gemini before the frontend falls back to local knowledge. This reduces how often users see `Local Knowledge Mode`.
 
 ### 2. Guardrails
 
@@ -170,7 +171,15 @@ Both fail -> local knowledge mode
 
 ## Environment Variables
 
-Required for Groq:
+Primary Claude (Anthropic):
+
+```env
+ANTHROPIC_API_KEY=your_anthropic_api_key
+CLAUDE_MODEL=claude-sonnet-5-5
+CLAUDE_FALLBACK_MODELS=claude-sonnet-5-5,claude-haiku-5-5
+```
+
+Required for Groq (and optional Safeguard classifier):
 
 ```env
 GROQ_API_KEY=your_groq_api_key
@@ -192,7 +201,7 @@ GEMINI_FALLBACK_MODELS=gemini-2.0-flash,gemini-2.5-flash
 Gateway order:
 
 ```env
-MAAYA_LLM_PROVIDERS=groq,gemini
+MAAYA_LLM_PROVIDERS=claude,groq,gemini
 MAAYA_LLM_TIMEOUT=18
 MAAYA_GATEWAY_RETRIES=1
 MAAYA_GATEWAY_RETRY_DELAY=0.25

@@ -6,6 +6,12 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
     envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-5-5
+      - key: CLAUDE_FALLBACK_MODELS
+        value: claude-sonnet-5-5,claude-haiku-5-5
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
       - key: GROQ_FALLBACK_MODELS
@@ -15,7 +21,7 @@ services:
       - key: GEMINI_FALLBACK_MODELS
         value: gemini-2.0-flash,gemini-2.5-flash
       - key: MAAYA_LLM_PROVIDERS
-        value: groq,gemini
+        value: claude,groq,gemini
       - key: MAAYA_LLM_TIMEOUT
         value: "18"
       - key: MAAYA_GATEWAY_RETRIES
