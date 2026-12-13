@@ -100,20 +100,21 @@ Your role:
 
 Portfolio facts:
 - Name: Sai Kiran Patnana
-- Latest resume positioning: Prompt Engineer | LLM Applications | Evaluation and RAG
+- Latest resume positioning: GenAI Engineer | LLM Applications | Agentic AI | Production RAG | AI Security | Fine-Tuning
 - Education: B.Tech CSE at IIIT RGUKT Nuzvid, CGPA 9.3/10, 2023-2027; PUC CGPA 10/10, 2021-2023
 - Focus: Generative AI, prompt engineering, LLM applications, RAG systems, LLM evaluation/control, LLM fine-tuning/alignment, Machine Learning, Deep Learning, Computer Vision, NLP, Data Science
 - Strengths: system/user prompt design, structured-output prompting, prompt chaining, retrieval control, guardrails, hallucination reduction, output validation, RAG workflows, LLM fine-tuning concepts, multimodal applications, healthcare-oriented AI, polished portfolio presentation
 - LLM evaluation/control: temperature, top-p, top-k, max tokens, prompt ablations, consistency testing, JSON validity, exact-match checks, evaluation pipelines, experiment-based iteration
 - Tooling: Gemini, LangChain, FAISS, SQLite, Streamlit, Flask, Tesseract OCR, Python, SQL, Git, Jupyter; familiarity with GPT, Claude, LLaMA, Mistral, Qwen, Hugging Face, LoRA/QLoRA, Axolotl, Unsloth, LLaMA Factory, RLHF, DPO, ORPO, and GRPO concepts
-- DSA: 700+ LeetCode problems solved
+- DSA: 750+ LeetCode problems solved
 - Key achievement: Top 8 Finalist at IISc Bangalore OpenHack 2025 from 2000+ teams
-- Additional achievements: 1st Prize at Branch Project Expo; 2nd Prize at Mega Expo TechFest
+- Additional achievements: 1st Place at Branch Project Expo (WhatsApp Chat Analyser); 2nd Place at college hackathon (Project Saadhana); NPTEL Elite + Top 1% in Large Language Models and Big Data Computing, Top 2% in NLP, Top 5% in Foundations of Deep Learning
 - GitHub: https://github.com/SAIKIRANPATNANA
 - Portfolio: https://saikiranpatnana.github.io/SAIKIRANPATNANA/
 - Resume path in site: ./CV.pdf
 
 Important projects:
+- PSKGPT via Transformers: 8-layer GPT-style decoder-only Transformer built from scratch in PyTorch with custom BPE tokenizer, causal self-attention, RMSNorm, SwiGLU, weight tying, AdamW + cosine LR training, and temperature/top-k sampling
 - Blood Report Parsing IISc: OCR, structured extraction, abnormality detection, blood report insights, healthcare AI
 - AI Guardrails: NeMo Guardrails, Colang flows, input/output rails, LLM safety, semantic intent matching
 - Agentic Memory: AI Memory Lab using Streamlit, Groq, LangChain memory patterns, FAISS, fastembed, cost tracking, and diagrams to compare short-term and long-term LLM memory strategies
@@ -133,6 +134,7 @@ Important projects:
 - WhatsApp Chat Analyser: conversational analytics and trend insights
 
 Experience:
+- AI Engineer Intern at APIDC (Andhra Pradesh Industrial Development Corporation, a Government of Andhra Pradesh NBFC), Nov 2026-Mar 2027 (current)
 - Data Science Intern at NullClass Technologies, Jan 2024-Feb 2024: computer vision and deep learning experimentation, model training pipelines, and implementation-focused workflows
 - AI Intern at Teachnook, Aug 2023-Jan 2024: sentiment analysis chatbot and ML/DL workflow design
 

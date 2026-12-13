@@ -1,0 +1,78 @@
+<svg width="1100" height="620" viewBox="0 0 1100 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="620" rx="32" fill="#0B1327"/>
+  <rect x="34" y="34" width="1032" height="552" rx="28" fill="url(#bg)"/>
+  <g opacity="0.18">
+    <circle cx="550" cy="290" r="150" fill="#51F6D2"/>
+    <circle cx="170" cy="150" r="80" fill="#5AA6FF"/>
+    <circle cx="930" cy="170" r="90" fill="#FF7CD9"/>
+  </g>
+  <text x="56" y="84" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="22" letter-spacing="4">INFERENCE ENGINEERING</text>
+  <text x="56" y="132" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="42" font-weight="700">From API call to first token</text>
+
+  <rect x="60" y="176" width="290" height="236" rx="24" fill="#121E3B" stroke="#223763"/>
+  <circle cx="90" cy="204" r="7" fill="#FF7CD9"/><circle cx="112" cy="204" r="7" fill="#FFC96B"/><circle cx="134" cy="204" r="7" fill="#51F6D2"/>
+  <text x="84" y="254" fill="#5AA6FF" font-family="JetBrains Mono, monospace" font-size="21">POST /v1/chat</text>
+  <rect x="84" y="276" width="220" height="18" rx="9" fill="#3B517D"/>
+  <rect x="84" y="306" width="180" height="18" rx="9" fill="#2F446D"/>
+  <rect x="84" y="336" width="200" height="18" rx="9" fill="#2F446D"/>
+  <text x="84" y="392" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">your prompt</text>
+
+  <rect x="440" y="186" width="220" height="216" rx="26" fill="#14254A" stroke="#51F6D2" stroke-width="2"/>
+  <g stroke="#51F6D2" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round">
+    <path d="M480 172V184M520 172V184M560 172V184M600 172V184M640 172V184"/>
+    <path d="M480 404V416M520 404V416M560 404V416M600 404V416M640 404V416"/>
+    <path d="M426 226H438M426 266H438M426 306H438M426 346H438"/>
+    <path d="M662 226H674M662 266H674M662 306H674M662 346H674"/>
+  </g>
+  <g fill="#51F6D2">
+    <rect x="476" y="222" width="34" height="34" rx="7"/><rect x="518" y="222" width="34" height="34" rx="7" opacity="0.7"/><rect x="560" y="222" width="34" height="34" rx="7"/><rect x="602" y="222" width="22" height="34" rx="7" opacity="0.5"/>
+    <rect x="476" y="264" width="34" height="34" rx="7" opacity="0.5"/><rect x="518" y="264" width="34" height="34" rx="7"/><rect x="560" y="264" width="34" height="34" rx="7" opacity="0.7"/><rect x="602" y="264" width="22" height="34" rx="7"/>
+  </g>
+  <text x="550" y="342" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="700" text-anchor="middle">GPU</text>
+  <text x="550" y="376" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20" text-anchor="middle">prefill + decode</text>
+
+  <rect x="750" y="176" width="290" height="236" rx="24" fill="#121E3B" stroke="#223763"/>
+  <g font-family="Manrope, sans-serif" font-size="20" fill="#0B1327" font-weight="700">
+    <rect x="774" y="204" width="84" height="38" rx="19" fill="#51F6D2"/><text x="790" y="230">Here</text>
+    <rect x="866" y="204" width="54" height="38" rx="19" fill="#5AA6FF"/><text x="880" y="230">is</text>
+    <rect x="928" y="204" width="86" height="38" rx="19" fill="#FFC96B"/><text x="944" y="230">what</text>
+    <rect x="774" y="254" width="122" height="38" rx="19" fill="#FF7CD9"/><text x="790" y="280">happens</text>
+  </g>
+  <rect x="906" y="254" width="70" height="38" rx="19" stroke="#FF7CD9" stroke-dasharray="6 6"/>
+  <rect x="774" y="306" width="150" height="16" rx="8" fill="#2F446D"/>
+  <text x="774" y="392" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">streamed tokens</text>
+
+  <g stroke="#5AA6FF" stroke-width="4" stroke-linecap="round" marker-end="url(#ah)">
+    <path d="M356 294H414"/>
+    <path d="M686 294H740"/>
+  </g>
+
+  <rect x="60" y="440" width="980" height="128" rx="24" fill="#121E3B" stroke="#223763"/>
+  <path d="M96 520H1004" stroke="#2F446D" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96 520H250" stroke="#5AA6FF" stroke-width="8" stroke-linecap="round"/>
+  <path d="M262 520H470" stroke="#51F6D2" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="486" cy="520" r="11" fill="#FFC96B"/>
+  <g fill="#FF7CD9">
+    <circle cx="560" cy="520" r="7"/><circle cx="626" cy="520" r="7"/><circle cx="692" cy="520" r="7"/><circle cx="758" cy="520" r="7"/><circle cx="824" cy="520" r="7"/><circle cx="890" cy="520" r="7"/><circle cx="956" cy="520" r="7"/>
+  </g>
+  <path d="M96 484V476H486V484" stroke="#FFC96B" stroke-width="2"/>
+  <text x="291" y="468" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="20" font-weight="700" text-anchor="middle">TTFT</text>
+  <path d="M560 492V484H626V492" stroke="#FF7CD9" stroke-width="2"/>
+  <text x="593" y="476" fill="#FF7CD9" font-family="Manrope, sans-serif" font-size="20" font-weight="700" text-anchor="middle">TPOT</text>
+  <g font-family="Manrope, sans-serif" font-size="20" fill="#BAC5E2">
+    <text x="96" y="554">queue</text>
+    <text x="300" y="554">prefill</text>
+    <text x="440" y="554">1st token</text>
+    <text x="700" y="554">decode stream</text>
+  </g>
+
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#5AA6FF"/>
+    </marker>
+    <linearGradient id="bg" x1="34" y1="34" x2="1066" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11233F"/>
+      <stop offset="1" stop-color="#0B1327"/>
+    </linearGradient>
+  </defs>
+</svg>

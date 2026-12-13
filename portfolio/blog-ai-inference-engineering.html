@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Inference Engineering: From API Call To First Token | Sai Kiran Patnana</title>
+    <meta
+      name="description"
+      content="Sai Kiran Patnana explains what happens behind an LLM API call: gateways, schedulers, prefill and decode, the KV cache, batching, PagedAttention, quantization, speculative decoding, and the metrics that matter."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=26" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Orbitron:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=35" />
+  </head>
+  <body class="blog-page article-page">
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="loader-core">
+        <div class="loader-rings">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <p class="loader-label">Loading Reading Experience</p>
+        <div class="loader-bar">
+          <span id="loader-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="noise"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="touch-effects" id="touch-effects" aria-hidden="true"></div>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+    <header class="site-header">
+      <a class="brand" href="./index.html#top">
+        <span class="brand-mark"></span>
+        <span>PSK</span>
+      </a>
+      <div class="header-center">
+        <strong>Sai Kiran Patnana</strong>
+        <span>Reading lane for AI systems and ideas.</span>
+      </div>
+      <nav class="nav">
+        <a href="./index.html#about">About</a>
+        <a href="./index.html#domains">Domains</a>
+        <a href="./index.html#projects">Projects</a>
+        <a class="current" href="./blogs.html">Blogs</a>
+        <a href="./index.html#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="article-hero panel">
+        <div class="article-hero-copy reveal">
+          <p class="eyebrow">Inference Engineering</p>
+          <div class="article-meta-line">
+            <span>LLM Serving</span>
+            <span>AI Systems</span>
+            <span>14 min read</span>
+            <span>December 2026</span>
+          </div>
+          <h1>
+            AI inference engineering: what really happens between your API call and the first token.
+          </h1>
+          <p class="lead">
+            You send a prompt, a spinner turns for a moment, and then words start streaming in.
+            This article walks through that moment step by step: the gateway, the scheduler, prefill
+            and decode, the KV cache, and the tricks serving engines use to make it fast and affordable.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary interactive" href="#article-body">Start Reading</a>
+            <a class="button secondary interactive" href="./blogs.html">Back To Blogs</a>
+          </div>
+          <div class="article-signal-strip reveal">
+            <article>
+              <span>Two Phases</span>
+              <strong>Prefill And Decode</strong>
+            </article>
+            <article>
+              <span>Real Bottleneck</span>
+              <strong>GPU Memory</strong>
+            </article>
+            <article>
+              <span>Metrics That Matter</span>
+              <strong>TTFT And TPOT</strong>
+            </article>
+          </div>
+        </div>
+
+        <div class="article-hero-visual panel reveal tilt-card">
+          <img src="./assets/blogs/inference-hero.svg" alt="An API call travelling to a GPU and coming back as streamed tokens, with a timeline marking time to first token and time per output token" class="featured-visual" />
+        </div>
+      </section>
+
+      <section class="article-layout section" id="article-body">
+        <aside class="article-sidebar panel reveal">
+          <p class="eyebrow">Quick Take</p>
+          <h2>What this article explains</h2>
+          <ul class="article-points">
+            <li>Every LLM response has two phases: a parallel prefill that sets the time to first token, and a sequential decode that sets the speed of the stream.</li>
+            <li>Decode is usually limited by memory bandwidth, and the KV cache is what fills GPU memory, so most serving tricks are really memory tricks.</li>
+            <li>When an app feels slow, measure TTFT and TPOT separately before you change models, prompts, or hardware.</li>
+          </ul>
+          <div class="article-tags">
+            <span>LLM Serving</span>
+            <span>KV Cache</span>
+            <span>vLLM</span>
+          </div>
+        </aside>
+
+        <article class="article-body panel reveal">
+          <div class="article-prose">
+            <div class="article-spotlight-grid">
+              <article class="article-spotlight">
+                <span>01</span>
+                <strong>Prefill</strong>
+                <p>Reads the whole prompt in one parallel pass. It decides how long you wait for the first word.</p>
+              </article>
+              <article class="article-spotlight">
+                <span>02</span>
+                <strong>Decode</strong>
+                <p>Writes the answer one token at a time. It decides how fast the text streams.</p>
+              </article>
+              <article class="article-spotlight">
+                <span>03</span>
+                <strong>KV cache</strong>
+                <p>The model's short-term memory of the conversation, and the main reason GPUs run out of space.</p>
+              </article>
+            </div>
+
+            <p>
+              Open any chat app, ask a question, and watch closely. There is a short pause, maybe half a
+              second, maybe two. Then the answer starts to appear, a few words at a time, as if someone were
+              typing very fast.
+            </p>
+
+            <p>
+              From the outside it looks like one simple HTTP request. Underneath, that request passes
+              through a gateway, gets routed to a machine, waits in a queue, is chopped into tokens,
+              runs through billions of parameters on a GPU, and comes back as a stream. Each of those
+              steps adds time and cost, and each one has its own set of tricks.
+            </p>
+
+            <p>
+              That discipline is called <strong>inference engineering</strong>: serving a trained model to
+              many people quickly, reliably, and at a sensible price. This is the explanation I wish I had
+              read first.
+            </p>
+
+            <p>
+              I will use one analogy throughout: <strong>a busy restaurant kitchen</strong>. A host seats
+              orders, a head chef decides what gets cooked next, and counter space is limited. Almost every
+              optimization below maps to something a good kitchen already does.
+            </p>
+
+            <h2>Training vs inference: same model, very different job</h2>
+            <p>
+              <strong>Training</strong> is when a model learns. It sees huge amounts of data, computes a
+              loss (how wrong it was), and uses backpropagation to adjust its parameters. This happens
+              once per model version, on large clusters, over weeks.
+            </p>
+
+            <p>
+              <strong>Inference</strong> is when the trained model is used. The parameters (also called
+              weights) are frozen. The model only runs forward: input goes in, a prediction comes out.
+              In kitchen terms, training is writing the recipe book. Inference is cooking from it for
+              every customer, every night.
+            </p>
+
+            <p>
+              Per request, inference is easier. The challenge is scale and memory. A useful rule: <strong>weights in GB ≈ parameters in billions × bytes per
+              parameter</strong>. An 8-billion-parameter model stored in 16-bit precision (2 bytes per
+              number) needs about 8 × 2 = 16 GB just to hold its weights. A 70B model needs about 140 GB,
+              which is more than a single 80 GB GPU can hold. And that is before we store anything about
+              the conversations it is handling.
+            </p>
+
+            <div class="article-inline-visual article-inline-split">
+              <div class="article-inline-copy">
+                <p class="eyebrow">The Request Path</p>
+                <h3>Your prompt passes a serving layer before the model ever sees it.</h3>
+                <p>
+                  The first half of the journey is ordinary backend engineering: checking who you are,
+                  deciding which machine should handle you, and waiting your turn.
+                </p>
+                <p>
+                  The second half happens inside the inference engine on the GPU: tokenize the text,
+                  process the prompt (prefill), generate the answer token by token (decode), and stream
+                  each piece back as it is ready.
+                </p>
+              </div>
+              <div class="article-inline-image-wrap">
+                <img src="./assets/blogs/inference-request-path.svg" alt="Request path diagram: client, gateway, router, scheduler and GPU worker on top; tokenize, prefill, decode loop and stream out inside the engine below" class="article-inline-image" />
+              </div>
+              <div class="diagram-notes">
+                <p><strong>Gateway:</strong> Authenticates the key, applies rate limits, and records usage.</p>
+                <p><strong>Router:</strong> Picks a healthy model replica with spare capacity.</p>
+                <p><strong>Scheduler:</strong> Decides which requests join the next GPU step, based on free memory.</p>
+                <p><strong>Engine:</strong> Runs tokenize, prefill, decode, and streams tokens back.</p>
+              </div>
+            </div>
+
+            <h2>The request path, hop by hop</h2>
+            <p>
+              <strong>The API gateway</strong> is the host at the restaurant door. It checks your API key,
+              validates the request body, enforces rate limits (usually both requests per minute and tokens
+              per minute), and records how many tokens you used so you can be billed. In my
+              <a class="interactive" href="https://github.com/SAIKIRANPATNANA/GENAI_PROJECTS/tree/main/llm_gateways" target="_blank" rel="noreferrer">LLM Gateways</a>
+              project and in the backend of Maaya, the assistant on my
+              <a class="interactive" href="./index.html">home page</a>, this is also where fallback lives: if one
+              provider fails or rate-limits, the gateway moves on to another across Claude, Groq, and Gemini.
+            </p>
+
+            <p>
+              <strong>The router</strong> (or load balancer) seats you at a table. Providers run many copies
+              of the same model, called replicas, and the router picks one that is healthy and not overloaded.
+              Smarter routers prefer a replica that already holds your prompt prefix in memory, which skips work.
+            </p>
+
+            <p>
+              <strong>The scheduler</strong> is the head chef reading the ticket rail. On each GPU, it decides
+              which waiting requests get admitted into the next step of computation. Its main constraint is
+              not compute. It is memory: can it fit this request's working state on the GPU without evicting
+              someone else?
+            </p>
+
+            <p>
+              Finally, <strong>the inference engine</strong> (vLLM, SGLang, TensorRT-LLM and so on) runs the
+              actual model. Everything interesting from here on happens inside it.
+            </p>
+
+            <h2>Step one inside the engine: tokens, then embeddings</h2>
+            <p>
+              Models do not read characters. A <strong>tokenizer</strong> splits your text into
+              <strong>tokens</strong>, small pieces that are often whole words or word fragments, and maps
+              each one to an integer ID. For English, a rough rule of thumb is about four characters per
+              token, but it varies by language and tokenizer.
+            </p>
+
+            <p>
+              Each token ID is then looked up in an <strong>embedding table</strong>, which turns it into a
+              vector of numbers (4,096 of them in Llama 3 8B). Tokenizing is cheap. The expensive part is what
+              the transformer does next, in two very different phases.
+            </p>
+
+            <div class="article-inline-visual article-inline-split">
+              <div class="article-inline-copy">
+                <p class="eyebrow">Two Phases</p>
+                <h3>Prefill reads everything at once. Decode writes one token at a time.</h3>
+                <p>
+                  In prefill, all prompt tokens are processed in parallel, which keeps the GPU's math units
+                  busy. This phase ends when the first output token is produced.
+                </p>
+                <p>
+                  In decode, each new token depends on the one before it, so the model must run once per
+                  token. Every step adds a little more to the KV cache, which keeps growing until the answer ends.
+                </p>
+              </div>
+              <div class="article-inline-image-wrap">
+                <img src="./assets/blogs/inference-prefill-decode.svg" alt="Prefill processes all prompt tokens in parallel and is compute-bound; decode generates one token per step and is memory-bandwidth-bound; the KV cache grows with every token" class="article-inline-image" />
+              </div>
+              <div class="diagram-notes">
+                <p><strong>Prefill:</strong> One big parallel pass over the prompt that fills the KV cache.</p>
+                <p><strong>First token:</strong> Comes out at the end of prefill, which is why prefill sets TTFT.</p>
+                <p><strong>Decode:</strong> One forward pass per new token, which sets the streaming speed.</p>
+                <p><strong>KV cache:</strong> Grows with every token, roughly 128 KB per token for Llama 3 8B in FP16.</p>
+              </div>
+            </div>
+
+            <h2>Prefill: why the first token takes the longest</h2>
+            <p>
+              During <strong>prefill</strong>, the model processes every prompt token through every layer in
+              one go. Because all tokens are known in advance, the GPU can treat them as one big matrix
+              multiplication. That is exactly what GPUs are built for, so prefill is
+              <strong>compute-bound</strong>: its speed is limited by how many math operations per second the
+              GPU can do.
+            </p>
+
+            <p>
+              A rough estimate: a forward pass costs about 2 × parameters floating-point operations (FLOPs)
+              per token. For an 8B model and a 2,000-token prompt, that is about 2 × 8B × 2,000 = 32 trillion
+              FLOPs. An NVIDIA H100 is rated near 1,000 trillion FLOPs per second for dense 16-bit math, and
+              real workloads reach only a fraction of that peak, so prefill for this prompt lands in the tens of
+              milliseconds. Make the prompt 50,000 tokens and it grows a lot, and attention cost grows even
+              faster than linearly with length.
+            </p>
+
+            <p>
+              This is why prefill drives <strong>TTFT (time to first token)</strong>: the time from sending the
+              request to receiving the first token. TTFT also includes network time and, very often, time spent
+              waiting in the scheduler's queue. In the kitchen, prefill is reading the whole order and doing all
+              the prep at once. Nothing reaches the table until the prep is done.
+            </p>
+
+            <h2>Decode: why the stream has a speed limit</h2>
+            <p>
+              Once the first token exists, <strong>decode</strong> begins. The model is
+              <strong>autoregressive</strong>: it predicts one token, appends it to the sequence, and runs again
+              to predict the next. There is no way to compute token 50 before token 49 exists, so decode is
+              sequential.
+            </p>
+
+            <p>
+              Here is the surprising part. For each new token, the GPU has to read all the model weights from
+              its memory (called HBM, high-bandwidth memory) into its compute cores. But it only does a tiny
+              amount of math with them, because it is processing one token instead of two thousand. The math
+              units sit mostly idle while they wait for data. Decode is <strong>memory-bandwidth-bound</strong>.
+            </p>
+
+            <p>
+              The numbers make this concrete. An H100 SXM reads memory at about 3.35 TB/s. An 8B model in FP16
+              is 16 GB. Reading 16 GB at 3.35 TB/s takes about 4.8 ms, so one user can get at most around 200
+              tokens per second, and real systems land below that ceiling. This phase drives
+              <strong>TPOT (time per output token)</strong>, also called <strong>ITL (inter-token latency)</strong>:
+              the gap between consecutive tokens in the stream.
+            </p>
+
+            <div class="article-quote">
+              <p>Prefill is limited by how fast the GPU can do math. Decode is limited by how fast it can read memory.</p>
+            </div>
+
+            <p>
+              That sentence explains most of what follows. If reading weights is the expensive part, read them
+              once and use them for many users at the same time. That is batching. But each user's state needs
+              memory, and that state is the KV cache.
+            </p>
+
+            <h2>The KV cache, and why memory explodes</h2>
+            <p>
+              Inside each transformer layer, attention turns every token into three vectors: a
+              <strong>query</strong>, a <strong>key</strong>, and a <strong>value</strong>. A new token's query
+              is compared against the keys of all previous tokens to decide what to pay attention to, and the
+              matching values are blended together. The keys and values of old tokens never change, so instead
+              of recomputing them every step, the engine stores them. That store is the
+              <strong>KV cache</strong>. I implemented a simple version of it in
+              <a class="interactive" href="https://github.com/SAIKIRANPATNANA/GENAI_PROJECTS/tree/main/pskgpt-via-transformers" target="_blank" rel="noreferrer">PSKGPT</a>,
+              my GPT-from-scratch project in PyTorch.
+            </p>
+
+            <p>
+              The catch is size. Per token, the cache holds:
+              <strong>2 (key and value) × layers × KV heads × head dimension × bytes per number</strong>.
+              For Llama 3 8B (32 layers, 8 KV heads, head dimension 128, FP16) that is
+              2 × 32 × 8 × 128 × 2 bytes = 131,072 bytes, or 128 KB per token. One 8,000-token conversation
+              needs about 1 GB. Forty such conversations at once need about 40 GB, which is more than double
+              the 16 GB of weights. For Llama 3 70B (80 layers) it is about 320 KB per token.
+            </p>
+
+            <p>
+              That is already the good version: Llama 3 uses grouped-query attention, where several query heads
+              share one key/value head, shrinking the cache several times. In the kitchen, the KV cache is counter
+              space. Every table's half-finished dish sits there, and counter space runs out long before the stoves do.
+            </p>
+
+            <h2>Batching: static vs continuous</h2>
+            <p>
+              <strong>Static batching</strong> groups, say, eight requests, runs them together, and returns
+              them when the whole batch is finished. The problem is that one request wants 20 tokens and
+              another wants 2,000. The short one is done almost immediately but its slot sits empty until the
+              long one finishes, and new requests wait outside.
+            </p>
+
+            <p>
+              <strong>Continuous batching</strong> (also called in-flight or iteration-level batching, first
+              described in the Orca paper at OSDI 2022) fixes this by scheduling at every decode step. After
+              each step, finished requests leave the batch and waiting ones join. A good kitchen works this way:
+              a burner frees up and the next order goes on, without waiting for the whole room to finish dessert.
+            </p>
+
+            <p>
+              Modern engines add <strong>chunked prefill</strong>: a long prompt is split into chunks mixed with
+              ongoing decode steps, so it does not freeze everyone else's stream. The trade-off: bigger batches
+              raise total throughput, but each user's tokens arrive a little slower.
+            </p>
+
+            <h2>PagedAttention: treating KV memory like virtual memory</h2>
+            <p>
+              Older serving systems reserved one contiguous chunk of GPU memory per request, sized for the
+              maximum possible length. Most requests never use that maximum, so the reserved space is wasted,
+              and the leftover gaps are too fragmented to reuse. The vLLM team measured that existing systems
+              wasted <strong>60 to 80%</strong> of KV cache memory this way.
+            </p>
+
+            <p>
+              <strong>PagedAttention</strong>, introduced with vLLM, borrows the idea of paging from operating
+              systems. The KV cache is split into small fixed-size blocks (each holding the keys and values for a
+              handful of tokens), and a block table maps each request's logical sequence to wherever its blocks
+              physically sit. Blocks are allocated only when needed and freed the moment a request ends. The
+              authors report waste under 4% and 2 to 4 times higher throughput than FasterTransformer and Orca
+              at the same latency. In kitchen terms, instead of reserving a whole counter per table, you hand
+              out small trays on demand.
+            </p>
+
+            <h2>Prefix caching: never prefill the same thing twice</h2>
+            <p>
+              Many requests start with the same text: a long system prompt, tool definitions, a shared document,
+              or the earlier turns of a chat. <strong>Prefix caching</strong> keeps the KV cache for that shared
+              beginning and reuses it, so prefill only runs on the new part. vLLM does this with hashed blocks,
+              and SGLang uses a structure called RadixAttention. It is the kitchen keeping a pot of base sauce
+              ready instead of making it from scratch for every order.
+            </p>
+
+            <p>
+              Hosted APIs expose the same idea as <strong>prompt caching</strong>. Anthropic, for example, charges
+              cache reads at a small fraction of the normal input price (0.1x for most models) and cache writes at a
+              premium (1.25x for the default 5-minute lifetime). The practical lesson: put stable content first and
+              variable content last. A timestamp at the very top of your system prompt quietly breaks the cache on
+              every call.
+            </p>
+
+            <h2>Quantization: smaller numbers, faster reads</h2>
+            <p>
+              <strong>Quantization</strong> stores weights (and sometimes activations or the KV cache) in fewer
+              bits. FP16 and BF16 use 2 bytes per number. INT8 and FP8 use 1 byte. INT4 uses half a byte. Using the
+              earlier rule, a 70B model goes from about 140 GB to about 70 GB at 8 bits and roughly 35 to 40 GB at
+              4 bits, once you include the small scale factors stored alongside.
+            </p>
+
+            <p>
+              Since decode is bound by reading weights, halving their size can speed it up substantially, and FP8 on
+              newer GPUs (Hopper class and later) speeds up the math too. The trade-off is quality. 8-bit is usually
+              very close to the original. 4-bit methods like AWQ and GPTQ are often good enough, but drops can show up
+              on reasoning, code, or long-context tasks. Measure on your own evaluation set, as I do in my
+              <a class="interactive" href="https://github.com/SAIKIRANPATNANA/GENAI_PROJECTS/tree/main/rag_evaluation" target="_blank" rel="noreferrer">RAG Evaluation</a>
+              project, before trusting a quantized model.
+            </p>
+
+            <h2>Speculative decoding: a junior chef drafts, the head chef checks</h2>
+            <p>
+              Decode leaves the GPU's math units mostly idle. <strong>Speculative decoding</strong> puts them to
+              work. A small, fast <strong>draft model</strong> guesses the next few tokens, say five. The large
+              <strong>target model</strong> then checks all five in a single forward pass, which costs about the same
+              memory reads as generating one token. It keeps the longest run of guesses it agrees with, fixes the
+              first wrong one, and continues.
+            </p>
+
+            <p>
+              The clever part, from the original paper by Leviathan and colleagues, is a sampling rule that makes the
+              output distribution identical to what the big model would have produced alone. They reported 2 to 3
+              times faster generation on T5-XXL. The real speedup depends on how often the draft is right, and it
+              shrinks at large batch sizes where the GPU is already busy. Variants such as n-gram lookup, Medusa, and
+              EAGLE replace the separate draft model with cheaper guessers.
+            </p>
+
+            <h2>When one GPU is not enough</h2>
+            <p>
+              A 70B model in FP16 does not fit on one 80 GB GPU, so it is split. <strong>Tensor parallelism</strong>
+              splits each layer's matrices across GPUs, and <strong>pipeline parallelism</strong> gives different layers
+              to different GPUs. Both add communication overhead. A newer idea, <strong>prefill-decode
+              disaggregation</strong> from the DistServe paper (OSDI 2024), runs the two phases on separate GPU pools so
+              a burst of long prompts cannot slow down everyone's token stream.
+            </p>
+
+            <h2>The numbers that actually matter</h2>
+            <p>
+              <strong>TTFT</strong> is how long the user stares at a spinner. <strong>TPOT / ITL</strong> is how fast
+              the text flows after that. Together they give end-to-end latency: roughly TTFT + TPOT × (output tokens
+              − 1). Chat users notice TTFT most. Background jobs care more about total time and throughput.
+            </p>
+
+            <p>
+              <strong>Throughput</strong> is total output tokens per second across all users. It rises with batch size
+              while per-user speed falls, so check which one a benchmark quotes. Look at
+              <strong>p50 and p99</strong> latency (the median and the slowest 1% of requests) instead of averages,
+              because the p99 is what your unluckiest users feel.
+            </p>
+
+            <p>
+              <strong>Cost per 1M tokens</strong> is GPU cost per hour divided by tokens per hour, times a million.
+              As a purely illustrative example, a GPU rented at $3 an hour that sustains 2,000 output tokens per second
+              produces 7.2M tokens an hour, which is about $0.42 per million tokens. Finally, <strong>goodput</strong>
+              counts only requests that meet both your TTFT and TPOT targets. A system can show high throughput while
+              half its requests miss the deadline. Goodput catches that.
+            </p>
+
+            <h2>The serving engines you will hear about</h2>
+            <p>
+              <strong>vLLM</strong> is the open-source engine that introduced PagedAttention and is the common default
+              for serving open models on GPUs. <strong>SGLang</strong> is known for RadixAttention prefix reuse and
+              strong performance on structured, multi-call workloads. <strong>TensorRT-LLM</strong> is NVIDIA's engine,
+              with heavily optimized kernels, in-flight batching, and FP8 support on NVIDIA hardware.
+            </p>
+
+            <p>
+              <strong>TGI</strong> (Hugging Face Text Generation Inference) helped popularize continuous batching, but
+              it is now in maintenance mode and Hugging Face recommends vLLM or SGLang instead. For a laptop or a single
+              consumer GPU, <strong>llama.cpp</strong> and <strong>Ollama</strong> run quantized GGUF models with little setup.
+            </p>
+
+            <div class="article-contrast-grid">
+              <article class="article-contrast-card">
+                <p class="eyebrow">Prefill</p>
+                <h3>Parallel and compute-bound</h3>
+                <p>Processes the whole prompt at once, fills the KV cache, and sets TTFT. Helped by prefix caching, chunked prefill, and shorter prompts.</p>
+              </article>
+              <article class="article-contrast-card">
+                <p class="eyebrow">Decode</p>
+                <h3>Sequential and memory-bound</h3>
+                <p>Generates one token per pass, reads all weights each step, and sets TPOT. Helped by batching, quantization, and speculative decoding.</p>
+              </article>
+            </div>
+
+            <h2>If your app is slow, check this</h2>
+            <p>
+              Here is the order I would debug in, whether you call a hosted API or run your own engine.
+            </p>
+
+            <ol class="article-steps">
+              <li>Turn on streaming, then measure TTFT and TPOT separately. "Slow" means two different problems depending on which one is high.</li>
+              <li>If TTFT is high, look at prompt length first. Trim retrieved context, drop unused tool definitions, and avoid resending huge histories.</li>
+              <li>Make prompts cache-friendly: static instructions and documents first, user-specific and time-varying text last. Check the usage fields to confirm cache hits.</li>
+              <li>If TTFT is high only under load, it is queueing. Check rate limits, replica count, and whether the scheduler is running out of KV cache memory.</li>
+              <li>If TPOT is high, consider a smaller or quantized model, a provider with speculative decoding, or a smaller batch size if you control the engine.</li>
+              <li>Cap output length with max tokens and ask for concise formats. Output tokens are the slowest and usually the most expensive part.</li>
+              <li>Track p99, not just averages, and track goodput against a real target, such as TTFT under 1 second.</li>
+              <li>Remember the boring parts: network region, gateway retries, guardrail checks, and cold starts all add to the time the user sees.</li>
+            </ol>
+
+            <p>
+              In Maaya, the input and output checks from my
+              <a class="interactive" href="https://github.com/SAIKIRANPATNANA/GENAI_PROJECTS/tree/main/ai_guardrails" target="_blank" rel="noreferrer">AI Guardrails</a>
+              work also sit on the request path. Safety is worth that time, but it should be measured too.
+            </p>
+
+            <h2>My takeaway</h2>
+            <p>
+              Before digging into this, I thought of an LLM call as one black box that was either fast or slow. Now
+              I see two separate machines glued together. Prefill is a math problem. Decode is a memory problem. Almost
+              every serving trick, from continuous batching to PagedAttention to quantization to speculative decoding,
+              is a way to spend scarce memory and memory bandwidth more wisely.
+            </p>
+
+            <p>
+              The kitchen analogy holds all the way down. The gateway is the host, the scheduler is the head chef, the
+              KV cache is counter space, and the best kitchens win not by owning more stoves but by never letting a
+              burner or a tray sit empty. If you remember that, the next time a model feels slow you will know which
+              question to ask first.
+            </p>
+
+            <h2>Quick recap</h2>
+            <ul class="article-points">
+              <li>Weights in GB ≈ parameters in billions × bytes per parameter, and the KV cache comes on top of that.</li>
+              <li>Prefill is parallel and compute-bound, and it sets TTFT.</li>
+              <li>Decode is sequential and memory-bandwidth-bound, and it sets TPOT / ITL.</li>
+              <li>Continuous batching and PagedAttention let one GPU serve many more users at once.</li>
+              <li>Prefix caching, quantization, and speculative decoding each attack a different bottleneck.</li>
+            </ul>
+
+            <div class="article-comparison panel">
+              <div class="section-heading">
+                <p class="eyebrow">Comparison Table</p>
+                <h2>Serving techniques at a glance</h2>
+              </div>
+              <div class="article-table-wrap">
+                <table class="article-table">
+                  <thead>
+                    <tr>
+                      <th>Technique</th>
+                      <th>What it improves</th>
+                      <th>Main trade-off</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Continuous batching</td>
+                      <td>Throughput and GPU utilization, by refilling the batch at every decode step.</td>
+                      <td>Larger batches make each user's tokens arrive a little slower.</td>
+                    </tr>
+                    <tr>
+                      <td>PagedAttention</td>
+                      <td>KV cache memory efficiency, so more requests fit on one GPU.</td>
+                      <td>Needs custom attention kernels and block management in the engine.</td>
+                    </tr>
+                    <tr>
+                      <td>Prefix / prompt caching</td>
+                      <td>TTFT and input cost for requests that share a long beginning.</td>
+                      <td>Only helps on exact prefix matches, and cached entries expire.</td>
+                    </tr>
+                    <tr>
+                      <td>Chunked prefill</td>
+                      <td>Smoother TPOT when long prompts arrive while others are decoding.</td>
+                      <td>A long prompt's own TTFT can rise slightly.</td>
+                    </tr>
+                    <tr>
+                      <td>Quantization (FP8 / INT8 / INT4)</td>
+                      <td>Memory footprint and decode speed, and sometimes prefill speed.</td>
+                      <td>Possible quality loss, especially at 4 bits. Always evaluate.</td>
+                    </tr>
+                    <tr>
+                      <td>Speculative decoding</td>
+                      <td>TPOT, by verifying several drafted tokens in one pass.</td>
+                      <td>Gains depend on draft accuracy and fade at large batch sizes.</td>
+                    </tr>
+                    <tr>
+                      <td>Tensor / pipeline parallelism</td>
+                      <td>Lets models too large for one GPU run at all, and can cut latency.</td>
+                      <td>Communication overhead between GPUs and more hardware.</td>
+                    </tr>
+                    <tr>
+                      <td>Prefill-decode disaggregation</td>
+                      <td>Goodput under strict TTFT and TPOT targets.</td>
+                      <td>KV cache must be transferred between GPU pools.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="article-faq panel">
+              <div class="section-heading">
+                <p class="eyebrow">FAQs</p>
+                <h2>Questions a reader may naturally have</h2>
+              </div>
+
+              <details class="faq-item" open>
+                <summary>1. Why is the first token so much slower than the rest?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Because the first token has to wait for the whole prompt to be processed (prefill), plus any time
+                    spent in the queue and on the network. After that, each new token only needs one decode step, which
+                    is short. That is why TTFT and TPOT are measured separately.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>2. Does a longer prompt slow down every token, or just the first?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Mostly the first, because prefill grows with prompt length. Decode also slows a little, since each
+                    step attends over a bigger KV cache, and a long prompt takes memory that could have served other
+                    users. So long prompts cost you latency, throughput, and money.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>3. Is a bigger batch always better?</summary>
+                <div class="faq-answer">
+                  <p>
+                    No. Bigger batches raise total tokens per second, which lowers cost per token, but each user's
+                    stream gets slower and the KV cache fills up faster. The right batch size is the largest one that
+                    still meets your latency targets. That is exactly what goodput measures.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>4. Does quantization make the model worse?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Sometimes, slightly. 8-bit formats are usually very close to the original model. 4-bit formats save a
+                    lot more memory but can lose accuracy on harder tasks. The only reliable answer is to run your own
+                    evaluation set on both versions and compare.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>5. I only call hosted APIs. Does any of this matter to me?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Yes. You cannot change the provider's engine, but you control prompt length, prompt order for caching,
+                    output length, streaming, model size, and region. Those choices map directly to prefill, decode, and
+                    the KV cache, so they decide most of the latency and cost you see.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>6. Which serving engine should I start with?</summary>
+                <div class="faq-answer">
+                  <p>
+                    For learning on your own machine, Ollama or llama.cpp is the easiest start. For serving an open model on
+                    GPUs, vLLM is a sensible default with good docs and an OpenAI-compatible server. Look at SGLang or
+                    TensorRT-LLM when you have a specific workload or hardware to squeeze.
+                  </p>
+                </div>
+              </details>
+            </div>
+
+            <div class="article-quiz panel">
+              <div class="section-heading">
+                <p class="eyebrow">Quick Quiz</p>
+                <h2>Check your understanding</h2>
+              </div>
+
+              <div class="quiz-progress">
+                <span class="quiz-progress-copy" id="quiz-progress-copy">Question 1 of 6</span>
+                <div class="quiz-progress-track" aria-hidden="true">
+                  <span class="quiz-progress-fill" id="quiz-progress-fill"></span>
+                </div>
+              </div>
+
+              <div class="quiz-list">
+                <section class="quiz-card" data-quiz-type="choice" data-answer="prefill">
+                  <p class="quiz-label">1. Fill the blank</p>
+                  <p class="quiz-question">Time to first token is driven mainly by the <span class="quiz-blank">_____</span> phase.</p>
+                  <div class="quiz-chip-row">
+                    <button class="quiz-chip interactive" type="button" data-value="decode">decode</button>
+                    <button class="quiz-chip interactive" type="button" data-value="prefill">prefill</button>
+                    <button class="quiz-chip interactive" type="button" data-value="training">training</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="mcq" data-answer="memory-bandwidth">
+                  <p class="quiz-label">2. MCQ</p>
+                  <p class="quiz-question">For a single user, the decode phase is usually limited by:</p>
+                  <div class="quiz-options">
+                    <button class="quiz-option interactive" type="button" data-value="tokenizer-speed">How fast the tokenizer runs</button>
+                    <button class="quiz-option interactive" type="button" data-value="memory-bandwidth">GPU memory bandwidth</button>
+                    <button class="quiz-option interactive" type="button" data-value="disk-speed">Disk read speed</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card quiz-match" data-quiz-type="match">
+                  <p class="quiz-label">3. Match the technique to what it fixes</p>
+                  <div class="match-grid">
+                    <div class="match-row">
+                      <span>PagedAttention</span>
+                      <select class="match-select" data-answer="kv-memory">
+                        <option value="">Choose</option>
+                        <option value="kv-memory">Wasted KV cache memory</option>
+                        <option value="idle-slots">Idle batch slots</option>
+                        <option value="sequential-steps">Too many sequential steps</option>
+                      </select>
+                    </div>
+                    <div class="match-row">
+                      <span>Continuous batching</span>
+                      <select class="match-select" data-answer="idle-slots">
+                        <option value="">Choose</option>
+                        <option value="kv-memory">Wasted KV cache memory</option>
+                        <option value="idle-slots">Idle batch slots</option>
+                        <option value="sequential-steps">Too many sequential steps</option>
+                      </select>
+                    </div>
+                    <div class="match-row">
+                      <span>Speculative decoding</span>
+                      <select class="match-select" data-answer="sequential-steps">
+                        <option value="">Choose</option>
+                        <option value="kv-memory">Wasted KV cache memory</option>
+                        <option value="idle-slots">Idle batch slots</option>
+                        <option value="sequential-steps">Too many sequential steps</option>
+                      </select>
+                    </div>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="choice" data-answer="bytes_per_param">
+                  <p class="quiz-label">4. Code-style fill</p>
+                  <div class="quiz-code-block">
+                    <code>weights_gb ≈ params_in_billions × <span class="quiz-blank">_____</span></code>
+                  </div>
+                  <div class="quiz-chip-row">
+                    <button class="quiz-chip interactive" type="button" data-value="num_layers">num_layers</button>
+                    <button class="quiz-chip interactive" type="button" data-value="bytes_per_param">bytes_per_param</button>
+                    <button class="quiz-chip interactive" type="button" data-value="prompt_tokens">prompt_tokens</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="mcq" data-answer="static-first">
+                  <p class="quiz-label">5. Prompt caching</p>
+                  <p class="quiz-question">To get the most prompt cache hits, you should:</p>
+                  <div class="quiz-options">
+                    <button class="quiz-option interactive" type="button" data-value="timestamp-first">Put a fresh timestamp at the top of every prompt</button>
+                    <button class="quiz-option interactive" type="button" data-value="static-first">Put stable content first and changing content last</button>
+                    <button class="quiz-option interactive" type="button" data-value="shuffle-tools">Shuffle tool definitions on each call</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="mcq" data-answer="goodput">
+                  <p class="quiz-label">6. Metrics check</p>
+                  <p class="quiz-question">Which metric counts only the requests that meet both your TTFT and TPOT targets?</p>
+                  <div class="quiz-options">
+                    <button class="quiz-option interactive" type="button" data-value="throughput">Raw throughput</button>
+                    <button class="quiz-option interactive" type="button" data-value="p50">p50 latency</button>
+                    <button class="quiz-option interactive" type="button" data-value="goodput">Goodput</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+              </div>
+
+              <div class="quiz-controls">
+                <button class="button secondary interactive quiz-prev" type="button" disabled>Previous</button>
+                <button class="button primary interactive quiz-next" type="button">Next Question</button>
+              </div>
+
+              <section class="quiz-summary panel" id="quiz-summary" hidden>
+                <p class="eyebrow">Quiz Complete</p>
+                <h3>You scored <span id="quiz-score">0</span>/<span id="quiz-total">6</span></h3>
+                <p class="quiz-summary-copy" id="quiz-summary-copy">
+                  Nice work. Here are the correct answers for a quick revision.
+                </p>
+                <ol class="quiz-answer-list">
+                  <li><strong>Q1:</strong> prefill</li>
+                  <li><strong>Q2:</strong> GPU memory bandwidth</li>
+                  <li><strong>Q3:</strong> PagedAttention = wasted KV cache memory, Continuous batching = idle batch slots, Speculative decoding = too many sequential steps</li>
+                  <li><strong>Q4:</strong> bytes_per_param</li>
+                  <li><strong>Q5:</strong> Put stable content first and changing content last</li>
+                  <li><strong>Q6:</strong> Goodput</li>
+                </ol>
+                <div class="quiz-controls quiz-controls-summary">
+                  <button class="button secondary interactive quiz-restart" type="button">Try Again</button>
+                  <a class="button primary interactive" href="#references">Jump To References</a>
+                </div>
+              </section>
+            </div>
+
+            <div class="article-source-box" id="references">
+              <p class="eyebrow">References</p>
+              <p class="article-reference-note">
+                These are the papers, docs, and posts I used to check the numbers and ideas in this article.
+              </p>
+              <ul class="article-sources">
+                <li>
+                  <span class="source-badge">Paper</span>
+                  <a class="interactive" href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noreferrer">Kwon et al., Efficient Memory Management for LLM Serving with PagedAttention (SOSP 2023)</a>
+                </li>
+                <li>
+                  <span class="source-badge">Blog</span>
+                  <a class="interactive" href="https://blog.vllm.ai/2023/06/20/vllm.html" target="_blank" rel="noreferrer">vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention</a>
+                </li>
+                <li>
+                  <span class="source-badge">Paper</span>
+                  <a class="interactive" href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noreferrer">Leviathan et al., Fast Inference from Transformers via Speculative Decoding (ICML 2023)</a>
+                </li>
+                <li>
+                  <span class="source-badge">Paper</span>
+                  <a class="interactive" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noreferrer">Zhong et al., DistServe: Disaggregating Prefill and Decoding for Goodput-optimized LLM Serving (OSDI 2024)</a>
+                </li>
+                <li>
+                  <span class="source-badge">Docs</span>
+                  <a class="interactive" href="https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html" target="_blank" rel="noreferrer">NVIDIA: LLM inference benchmarking metrics (TTFT, ITL, TPS)</a>
+                </li>
+                <li>
+                  <span class="source-badge">Docs</span>
+                  <a class="interactive" href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html" target="_blank" rel="noreferrer">vLLM docs: Automatic prefix caching</a>
+                </li>
+                <li>
+                  <span class="source-badge">Docs</span>
+                  <a class="interactive" href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noreferrer">Anthropic docs: Prompt caching</a>
+                </li>
+                <li>
+                  <span class="source-badge">GitHub</span>
+                  <a class="interactive" href="https://github.com/huggingface/text-generation-inference" target="_blank" rel="noreferrer">huggingface/text-generation-inference (maintenance-mode notice)</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="./script.js?v=35"></script>
+  </body>
+</html>

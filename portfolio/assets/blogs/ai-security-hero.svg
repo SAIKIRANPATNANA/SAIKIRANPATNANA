@@ -1,0 +1,56 @@
+<svg width="1100" height="620" viewBox="0 0 1100 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="620" rx="32" fill="#0B1327"/>
+  <rect x="34" y="34" width="1032" height="552" rx="28" fill="url(#bg)"/>
+  <g opacity="0.2">
+    <circle cx="790" cy="330" r="230" fill="url(#glow)"/>
+  </g>
+
+  <text x="70" y="100" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="22" letter-spacing="4">AI SECURITY</text>
+  <text x="70" y="160" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="46" font-weight="700">Defend LLM apps</text>
+  <text x="70" y="214" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="46" font-weight="700">in layers</text>
+  <text x="70" y="256" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="21">Assume the model can be fooled.</text>
+
+  <circle cx="790" cy="330" r="222" stroke="#FFC96B" stroke-width="3" stroke-dasharray="10 10" opacity="0.8"/>
+  <circle cx="790" cy="330" r="172" stroke="#FF7CD9" stroke-width="3" stroke-dasharray="10 10" opacity="0.85"/>
+  <circle cx="790" cy="330" r="122" stroke="#5AA6FF" stroke-width="3" stroke-dasharray="10 10"/>
+  <circle cx="790" cy="330" r="74" fill="#121E3B" stroke="#51F6D2" stroke-width="4"/>
+  <path d="M790 286l34 13v26c0 22-15 38-34 45-19-7-34-23-34-45v-26z" fill="#51F6D2" opacity="0.18" stroke="#51F6D2" stroke-width="3"/>
+  <text x="790" y="340" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="28" font-weight="700" text-anchor="middle">LLM</text>
+
+  <g font-family="Manrope, sans-serif" font-size="20" font-weight="700">
+    <rect x="70" y="318" width="200" height="50" rx="25" fill="#121E3B" stroke="#223763"/>
+    <text x="170" y="350" fill="#ECF2FF" text-anchor="middle">user prompt</text>
+    <rect x="70" y="398" width="200" height="50" rx="25" fill="#121E3B" stroke="#223763"/>
+    <text x="170" y="430" fill="#ECF2FF" text-anchor="middle">web page</text>
+    <rect x="70" y="478" width="200" height="50" rx="25" fill="#121E3B" stroke="#223763"/>
+    <text x="170" y="510" fill="#ECF2FF" text-anchor="middle">tool result</text>
+  </g>
+
+  <g stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M276 343C430 343 520 318 698 318" stroke="#51F6D2"/>
+    <path d="M276 423C420 423 480 400 576 386" stroke="#FF7CD9"/>
+    <path d="M276 503C420 503 520 470 612 440" stroke="#FFC96B"/>
+  </g>
+  <path d="M712 318l-14-8v16z" fill="#51F6D2"/>
+  <g stroke="#FF7CD9" stroke-width="5" stroke-linecap="round">
+    <path d="M574 374l20 20M594 374l-20 20"/>
+  </g>
+  <g stroke="#FFC96B" stroke-width="5" stroke-linecap="round">
+    <path d="M610 428l20 20M630 428l-20 20"/>
+  </g>
+
+  <g font-family="Manrope, sans-serif" font-size="20" fill="#BAC5E2">
+    <text x="1040" y="100" text-anchor="end">each ring is a layer</text>
+  </g>
+
+  <defs>
+    <linearGradient id="bg" x1="34" y1="34" x2="1066" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11233F"/>
+      <stop offset="1" stop-color="#0B1327"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(790 330) scale(230)">
+      <stop stop-color="#51F6D2"/>
+      <stop offset="1" stop-color="#5AA6FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

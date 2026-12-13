@@ -1,0 +1,61 @@
+<svg width="1100" height="620" viewBox="0 0 1100 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="620" rx="32" fill="#0B1327"/>
+  <rect x="34" y="34" width="1032" height="552" rx="28" fill="url(#bg)"/>
+  <g opacity="0.14">
+    <circle cx="200" cy="140" r="90" fill="#5AA6FF"/>
+    <circle cx="880" cy="470" r="110" fill="#FF7CD9"/>
+  </g>
+  <text x="60" y="86" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="22" letter-spacing="4">OUTSIDE-IN · BLACK BOX</text>
+  <text x="60" y="134" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="38" font-weight="700">Query, observe, infer</text>
+
+  <!-- prober -->
+  <rect x="60" y="186" width="220" height="300" rx="24" fill="#121E3B" stroke="#223763"/>
+  <text x="170" y="228" text-anchor="middle" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="600">Prober</text>
+  <rect x="88" y="256" width="164" height="38" rx="19" fill="#1A2B52"/>
+  <text x="170" y="282" text-anchor="middle" fill="#ECF2FF" font-family="Manrope, sans-serif" font-size="20">prompt 1</text>
+  <rect x="88" y="308" width="164" height="38" rx="19" fill="#1A2B52"/>
+  <text x="170" y="334" text-anchor="middle" fill="#ECF2FF" font-family="Manrope, sans-serif" font-size="20">prompt 2</text>
+  <rect x="88" y="360" width="164" height="38" rx="19" fill="#1A2B52"/>
+  <text x="170" y="386" text-anchor="middle" fill="#ECF2FF" font-family="Manrope, sans-serif" font-size="20">prompt N</text>
+  <text x="170" y="450" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">many queries</text>
+
+  <path d="M286 300H334" stroke="#5AA6FF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M322 288L336 300L322 312" stroke="#5AA6FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M334 372H286" stroke="#FFC96B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M298 360L284 372L298 384" stroke="#FFC96B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- api -->
+  <rect x="344" y="186" width="230" height="300" rx="24" fill="#050914" stroke="#5AA6FF" stroke-width="2"/>
+  <text x="459" y="228" text-anchor="middle" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="600">Model API</text>
+  <rect x="431" y="282" width="56" height="44" rx="8" fill="#223763"/>
+  <path d="M441 282V268a18 18 0 0 1 36 0V282" stroke="#5AA6FF" stroke-width="5"/>
+  <circle cx="459" cy="302" r="6" fill="#5AA6FF"/>
+  <text x="459" y="362" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">weights hidden</text>
+  <rect x="370" y="396" width="178" height="62" rx="16" fill="#121E3B" stroke="#FFC96B"/>
+  <text x="459" y="422" text-anchor="middle" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="20">sees: text</text>
+  <text x="459" y="447" text-anchor="middle" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="20">+ logprobs</text>
+
+  <path d="M580 336H618" stroke="#BAC5E2" stroke-width="4" stroke-linecap="round"/>
+  <path d="M618 230V442" stroke="#BAC5E2" stroke-width="4" stroke-linecap="round"/>
+  <path d="M618 230H640M618 336H640M618 442H640" stroke="#BAC5E2" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- recover -->
+  <rect x="646" y="186" width="394" height="88" rx="20" fill="#121E3B" stroke="#51F6D2"/>
+  <text x="672" y="222" fill="#51F6D2" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="600">A copy of the behaviour</text>
+  <text x="672" y="254" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">extraction, distillation</text>
+  <rect x="646" y="292" width="394" height="88" rx="20" fill="#121E3B" stroke="#5AA6FF"/>
+  <text x="672" y="328" fill="#5AA6FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="600">The training data</text>
+  <text x="672" y="360" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">memorization, membership</text>
+  <rect x="646" y="398" width="394" height="88" rx="20" fill="#121E3B" stroke="#FF7CD9"/>
+  <text x="672" y="434" fill="#FF7CD9" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="600">The hidden instructions</text>
+  <text x="672" y="466" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">system prompt, model identity</text>
+
+  <text x="550" y="546" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="21">Only inputs and outputs are visible. Everything else is inferred.</text>
+
+  <defs>
+    <linearGradient id="bg" x1="34" y1="34" x2="1066" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11213F"/>
+      <stop offset="1" stop-color="#0A1122"/>
+    </linearGradient>
+  </defs>
+</svg>

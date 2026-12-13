@@ -18,7 +18,7 @@
     ]
   },
   "profile": {
-    "headline": "AI-focused Computer Science undergraduate targeting Prompt Engineer roles, with strong hands-on work in LLM applications, RAG systems, structured-output workflows, and evaluation-driven prompt flows.",
+    "headline": "GenAI Engineer and AI-focused Computer Science undergraduate building LLM applications, agentic AI systems, production RAG pipelines, AI security (gateways, guardrails, evaluation), and fine-tuned models.",
     "strengths": [
       "prompt engineering for system prompts, user prompts, role separation, prompt chaining, structured-output prompting, and constraint-based prompting",
       "LLM evaluation and control with temperature/top-p/top-k awareness, prompt ablations, consistency testing, hallucination reduction, output validation, and JSON validity checks",
@@ -26,29 +26,32 @@
       "LLM fine-tuning and alignment learning across LoRA/QLoRA, instruction tuning, RLHF, DPO, ORPO, GRPO, Axolotl, Unsloth, LLaMA Factory, and OpenAI/Gemini fine-tuning",
       "LLM application building across extraction, classification, Q&A, conversational analysis, healthcare AI, education AI, and resume intelligence",
       "production-aware LLM thinking around latency, token efficiency, cost-aware generation, prompt injection defense, guardrails, and multi-agent orchestration",
-      "problem solving with 700+ LeetCode solves"
+      "problem solving with 750+ LeetCode solves"
     ],
     "achievements": [
-      "Top 8 Finalist at IISc Bangalore OpenHack 2025, selected from 2000+ teams",
-      "1st Prize at Branch Project Expo",
-      "2nd Prize at Mega Expo TechFest",
-      "700+ LeetCode problems solved"
+      "Top 8 Finalist at IISc Bangalore OpenHack 2025, selected from 2000+ teams, for the AI-powered Blood Report Parser",
+      "1st Place at the branch-level Project Expo for the WhatsApp Chat Analyser",
+      "2nd Place at the college-level hackathon for Project Saadhana, a GenAI learning assistant",
+      "NPTEL Elite + Top 1% in Large Language Models and Top 2% in Natural Language Processing",
+      "NPTEL Elite + Top 1% in Big Data Computing and Top 5% in Foundations of Deep Learning",
+      "750+ LeetCode problems solved"
     ],
     "experience": [
+      "AI Engineer Intern at APIDC (Andhra Pradesh Industrial Development Corporation, a Government of Andhra Pradesh NBFC), Nov 2026-Mar 2027 (current)",
       "Data Science Intern at NullClass Technologies, Jan 2024-Feb 2024: computer vision and deep learning experimentation, model training pipelines, and implementation-focused workflows",
       "AI Intern at Teachnook, Aug 2023-Jan 2024: sentiment analysis chatbot and ML/DL workflow design"
     ],
     "target_roles": [
-      "Prompt Engineer",
+      "GenAI Engineer",
       "LLM Application Developer",
-      "Generative AI Engineer Intern",
-      "RAG / LLM Evaluation-focused AI Intern"
+      "Agentic AI / RAG Engineer",
+      "AI Engineer Intern"
     ],
     "education": [
       "B.Tech in Computer Science and Engineering, IIIT RGUKT Nuzvid, CGPA 9.3/10, 2023-2027",
       "PUC / Intermediate, CGPA 10/10, 2021-2023"
     ],
-    "resume_summary": "Latest resume positions Sai Kiran around Prompt Engineering, LLM Applications, Evaluation, and RAG. It highlights 10+ GenAI projects using system prompts, user prompts, retrieval control, guardrails, multi-step reasoning pipelines, structured extraction, classification, Q&A, and conversational analysis.",
+    "resume_summary": "Latest resume positions Sai Kiran as a GenAI Engineer across LLM applications, agentic AI, production RAG, AI security, and fine-tuning. Selected projects: PSKGPT (GPT-style Transformer from scratch), a production-oriented enterprise agentic RAG system with gateway orchestration and guardrails, and the IISc OpenHack Top 8 AI Blood Report Parser.",
     "technical_skills": {
       "Prompt Engineering": [
         "system prompts",

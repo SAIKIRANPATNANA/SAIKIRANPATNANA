@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Orbitron:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=34" />
+    <link rel="stylesheet" href="./styles.css?v=35" />
   </head>
   <body class="blog-page">
     <div class="loader" id="loader" aria-hidden="true">
@@ -81,8 +81,8 @@
             <span class="blog-chip">GenAI</span>
             <span class="blog-chip">RAG</span>
             <span class="blog-chip">Agents</span>
-            <span class="blog-chip">ML Systems</span>
-            <span class="blog-chip">CV Signals</span>
+            <span class="blog-chip">Inference</span>
+            <span class="blog-chip">AI Security</span>
           </div>
         </div>
 
@@ -109,7 +109,7 @@
             </article>
             <article>
               <span>Current Focus</span>
-              <strong>RAG And GenAI</strong>
+              <strong>Inference, Systems, Security</strong>
             </article>
             <article>
               <span>Publishing Rhythm</span>
@@ -126,33 +126,33 @@
       <section class="section" id="featured-story">
         <div class="section-heading reveal">
           <p class="eyebrow">Featured Story</p>
-          <h2>The first article that defines this blog’s direction.</h2>
+          <h2>Start here: what happens behind every LLM API call.</h2>
         </div>
         <article class="featured-article panel reveal tilt-card">
           <div class="featured-copy">
             <div class="article-meta-line">
-              <span>Featured</span>
-              <span>8 min read</span>
-              <span>March 29, 2026</span>
+              <span>Inference Engineering</span>
+              <span>14 min read</span>
+              <span>December 2026</span>
             </div>
-            <h3>Vectorless RAG And PageIndex: Why Structure-First Retrieval Is Getting Attention</h3>
+            <h3>AI Inference Engineering: What Really Happens Between Your API Call And The First Token</h3>
             <p>
-              A simple, practical explanation of how traditional RAG works, what vectorless RAG
-              changes, and why PageIndex is making people rethink retrieval for long structured
-              documents.
+              Follow one prompt through the gateway, the scheduler, prefill and decode. Learn why the KV cache
+              eats GPU memory, and how batching, PagedAttention, quantization, and speculative decoding make
+              serving fast and affordable.
             </p>
             <div class="article-tags">
-              <span>Vectorless RAG</span>
-              <span>PageIndex</span>
-              <span>Retrieval</span>
+              <span>Prefill &amp; Decode</span>
+              <span>KV Cache</span>
+              <span>vLLM</span>
             </div>
             <div class="hero-actions">
-              <a class="button primary interactive" href="./blog-vectorless-rag.html">Read Full Article</a>
-              <a class="button secondary interactive" href="#publishing-lanes">View Categories</a>
+              <a class="button primary interactive" href="./blog-ai-inference-engineering.html">Read Full Article</a>
+              <a class="button secondary interactive" href="#latest-articles">More Articles</a>
             </div>
           </div>
           <div class="featured-visual-wrap">
-            <img src="./assets/blogs/featured-rag.svg" alt="Featured story visual for RAG systems" class="featured-visual" />
+            <img src="./assets/blogs/inference-hero.svg" alt="An API call travelling to a GPU and streaming tokens back" class="featured-visual" />
           </div>
         </article>
       </section>
@@ -205,55 +205,60 @@
       <section class="section" id="latest-articles">
         <div class="section-heading reveal">
           <p class="eyebrow">Latest Articles</p>
-          <h2>A first collection of stories for this editorial lane.</h2>
+          <h2>Deep dives you can finish in one sitting.</h2>
         </div>
-        <div class="article-grid">
+        <div class="article-grid article-grid-two">
           <article class="article-card panel reveal tilt-card">
             <div class="article-visual-wrap">
-              <img src="./assets/blogs/agents.svg" alt="Agentic AI article visual" class="article-visual" />
+              <img src="./assets/blogs/system-design-hero.svg" alt="Layered architecture of an LLM application" class="article-visual" loading="lazy" />
             </div>
             <div class="article-meta-line">
-              <span>Agentic AI</span>
-              <span>7 min read</span>
+              <span>AI System Design</span>
+              <span>14 min read</span>
+              <span>Dec 2026</span>
             </div>
-            <h3>From Prompting To Orchestration: What Changes When Agents Enter The Picture</h3>
-            <p>
-              A practical look at the shift from one-shot prompt workflows to systems that plan,
-              call tools, and coordinate steps over time.
-            </p>
-            <a class="card-link interactive" href="javascript:void(0)">Article Page Coming Soon</a>
+            <h3>AI System Design: How To Build An LLM Application That Survives Real Users</h3>
+            <p>A repeatable design framework, the prompt → RAG → agents → fine-tuning ladder, cost math, and a fully worked support-assistant example.</p>
+            <a class="card-link interactive" href="./blog-ai-system-design.html">Read article →</a>
           </article>
-
           <article class="article-card panel reveal tilt-card">
             <div class="article-visual-wrap">
-              <img src="./assets/blogs/trends.svg" alt="AI trends article visual" class="article-visual" />
+              <img src="./assets/blogs/ai-security-hero.svg" alt="Layered defenses around an LLM" class="article-visual" loading="lazy" />
             </div>
             <div class="article-meta-line">
-              <span>AI Trends</span>
-              <span>6 min read</span>
+              <span>AI Security</span>
+              <span>14 min read</span>
+              <span>Dec 2026</span>
             </div>
-            <h3>The New Shape Of AI In 2026: Faster Models, Better UX, Higher Expectations</h3>
-            <p>
-              A builder-first view of the trends that are changing how AI products are designed,
-              evaluated, and shipped.
-            </p>
-            <a class="card-link interactive" href="javascript:void(0)">Article Page Coming Soon</a>
+            <h3>AI Security For Builders: How LLM Apps Get Attacked, And How To Defend Them In Layers</h3>
+            <p>Prompt injection, data leaks, excessive agency, and poisoning, mapped to the OWASP Top 10 for LLMs, with a practical defense checklist.</p>
+            <a class="card-link interactive" href="./blog-ai-security.html">Read article →</a>
           </article>
-
           <article class="article-card panel reveal tilt-card">
             <div class="article-visual-wrap">
-              <img src="./assets/blogs/rag-notes.svg" alt="RAG notes article visual" class="article-visual" />
+              <img src="./assets/blogs/reverse-engineering-hero.svg" alt="Outside-in and inside-out views of a model" class="article-visual" loading="lazy" />
             </div>
             <div class="article-meta-line">
-              <span>RAG Notes</span>
-              <span>9 min read</span>
+              <span>Interpretability</span>
+              <span>14 min read</span>
+              <span>Dec 2026</span>
             </div>
-            <h3>Chunking Is Not A Detail: Why Retrieval Quality Starts Earlier Than Most Pipelines Think</h3>
-            <p>
-              A closer look at why chunking, structure, and retrieval choices influence the
-              quality of the final answer much earlier than most people assume.
-            </p>
-            <a class="card-link interactive" href="./blog-vectorless-rag.html">Open Article</a>
+            <h3>Reverse Engineering AI: What A Model Gives Away From The Outside, And Reveals Inside</h3>
+            <p>Model extraction, training-data leaks, and system-prompt extraction from the outside, and sparse autoencoders and circuits from the inside.</p>
+            <a class="card-link interactive" href="./blog-reverse-engineering-ai.html">Read article →</a>
+          </article>
+          <article class="article-card panel reveal tilt-card">
+            <div class="article-visual-wrap">
+              <img src="./assets/blogs/featured-rag.svg" alt="Vectorless RAG visual" class="article-visual" loading="lazy" />
+            </div>
+            <div class="article-meta-line">
+              <span>RAG Systems</span>
+              <span>8 min read</span>
+              <span>Mar 2026</span>
+            </div>
+            <h3>Vectorless RAG And PageIndex: Why Structure-First Retrieval Is Getting Attention</h3>
+            <p>How traditional RAG works, what vectorless RAG changes, and why PageIndex makes people rethink retrieval for long structured documents.</p>
+            <a class="card-link interactive" href="./blog-vectorless-rag.html">Read article →</a>
           </article>
         </div>
       </section>
@@ -262,10 +267,10 @@
         <div class="blog-cta panel reveal">
           <div>
             <p class="eyebrow">What Comes Next</p>
-            <h2>Full article pages, reading progress, and a sharper publishing rhythm.</h2>
+            <h2>Want a topic explained this clearly?</h2>
             <p>
-              I’m building this space as a growing AI writing desk: thoughtful articles, clearer
-              breakdowns, stronger visuals, and practical notes that are worth revisiting.
+              Every article ends with FAQs, a quick quiz, and the sources I used. Suggest the next topic you
+              want broken down, from LLM evals to fine-tuning.
             </p>
           </div>
           <div class="hero-actions">
@@ -276,6 +281,6 @@
       </section>
     </main>
 
-    <script src="./script.js?v=34"></script>
+    <script src="./script.js?v=35"></script>
   </body>
 </html>

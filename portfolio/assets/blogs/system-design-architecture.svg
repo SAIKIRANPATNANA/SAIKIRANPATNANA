@@ -1,0 +1,78 @@
+<svg width="1100" height="620" viewBox="0 0 1100 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="34" y1="34" x2="1066" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11233F"/>
+      <stop offset="1" stop-color="#0B1327"/>
+    </linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#5AA6FF"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="620" rx="32" fill="#0B1327"/>
+  <rect x="34" y="34" width="1032" height="552" rx="28" fill="url(#bg)"/>
+  <g opacity="0.16">
+    <circle cx="190" cy="150" r="90" fill="#51F6D2"/>
+    <circle cx="900" cy="420" r="110" fill="#5AA6FF"/>
+  </g>
+  <text x="60" y="84" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="22" letter-spacing="4">REFERENCE ARCHITECTURE</text>
+  <text x="60" y="130" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="38" font-weight="700">One request, many small jobs</text>
+
+  <g font-family="Manrope, sans-serif">
+    <rect x="60" y="176" width="184" height="96" rx="20" fill="#121E3B" stroke="#223763"/>
+    <text x="80" y="216" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Client</text>
+    <text x="80" y="250" fill="#BAC5E2" font-size="20">web, app</text>
+
+    <rect x="274" y="176" width="188" height="96" rx="20" fill="#121E3B" stroke="#51F6D2" stroke-opacity="0.7"/>
+    <text x="292" y="216" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Gateway</text>
+    <text x="292" y="250" fill="#BAC5E2" font-size="20">auth, limits</text>
+
+    <rect x="494" y="176" width="220" height="96" rx="20" fill="#121E3B" stroke="#223763"/>
+    <text x="514" y="216" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Orchestrator</text>
+    <text x="514" y="250" fill="#BAC5E2" font-size="20">workflow / agent</text>
+
+    <rect x="746" y="176" width="294" height="96" rx="20" fill="#121E3B" stroke="#223763"/>
+    <text x="766" y="216" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Retrieval + tools</text>
+    <text x="766" y="250" fill="#BAC5E2" font-size="20">hybrid search, rerank, APIs</text>
+
+    <rect x="60" y="318" width="184" height="96" rx="20" fill="#121E3B" stroke="#FFC96B" stroke-opacity="0.7"/>
+    <text x="80" y="358" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Cache</text>
+    <text x="80" y="392" fill="#BAC5E2" font-size="20">exact, semantic</text>
+
+    <rect x="274" y="318" width="188" height="96" rx="20" fill="#121E3B" stroke="#FF7CD9" stroke-opacity="0.7"/>
+    <text x="292" y="358" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Guardrails</text>
+    <text x="292" y="392" fill="#BAC5E2" font-size="20">input + output</text>
+
+    <rect x="494" y="318" width="220" height="96" rx="20" fill="#121E3B" stroke="#5AA6FF" stroke-opacity="0.8"/>
+    <text x="514" y="358" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Model router</text>
+    <text x="514" y="392" fill="#BAC5E2" font-size="20">retry, fallback</text>
+
+    <rect x="746" y="318" width="294" height="96" rx="20" fill="#121E3B" stroke="#223763"/>
+    <text x="766" y="358" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">LLM providers</text>
+    <rect x="766" y="372" width="124" height="30" rx="15" fill="#1C3A66"/>
+    <text x="782" y="394" fill="#ECF2FF" font-size="20">large</text>
+    <rect x="900" y="372" width="124" height="30" rx="15" fill="#18433F"/>
+    <text x="916" y="394" fill="#ECF2FF" font-size="20">small</text>
+
+    <rect x="60" y="456" width="980" height="100" rx="22" fill="#0F1A33" stroke="#51F6D2" stroke-opacity="0.45" stroke-dasharray="8 8"/>
+    <text x="84" y="496" fill="#51F6D2" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">Observability + evals (side rail)</text>
+    <text x="84" y="532" fill="#BAC5E2" font-size="20">traces · tokens and cost per request · p95 latency · golden sets · user feedback</text>
+  </g>
+
+  <g stroke="#5AA6FF" stroke-width="4" stroke-linecap="round">
+    <path d="M246 224H268" marker-end="url(#ar)"/>
+    <path d="M464 224H488" marker-end="url(#ar)"/>
+    <path d="M716 224H740" marker-end="url(#ar)"/>
+    <path d="M604 274V312" marker-end="url(#ar)"/>
+    <path d="M716 366H740" marker-end="url(#ar)"/>
+  </g>
+  <g stroke="#FFC96B" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85">
+    <path d="M368 274V296H152V314"/>
+    <path d="M368 296V314"/>
+  </g>
+  <g stroke="#51F6D2" stroke-width="2" stroke-dasharray="5 7" opacity="0.6">
+    <path d="M152 416V452"/>
+    <path d="M368 416V452"/>
+    <path d="M604 416V452"/>
+    <path d="M893 416V452"/>
+  </g>
+</svg>

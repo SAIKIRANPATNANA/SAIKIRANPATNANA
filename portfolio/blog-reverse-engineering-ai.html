@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reverse Engineering In AI: Outside-In And Inside-Out | Sai Kiran Patnana</title>
+    <meta
+      name="description"
+      content="Sai Kiran Patnana explains the two faces of reverse engineering in AI: what attackers and researchers can learn from a model's API outputs, what interpretability reveals from its weights, and how model owners defend."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=26" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Orbitron:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=35" />
+  </head>
+  <body class="blog-page article-page">
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="loader-core">
+        <div class="loader-rings">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <p class="loader-label">Loading Reading Experience</p>
+        <div class="loader-bar">
+          <span id="loader-progress"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="noise"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="touch-effects" id="touch-effects" aria-hidden="true"></div>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+
+    <header class="site-header">
+      <a class="brand" href="./index.html#top">
+        <span class="brand-mark"></span>
+        <span>PSK</span>
+      </a>
+      <div class="header-center">
+        <strong>Sai Kiran Patnana</strong>
+        <span>Reading lane for AI systems and ideas.</span>
+      </div>
+      <nav class="nav">
+        <a href="./index.html#about">About</a>
+        <a href="./index.html#domains">Domains</a>
+        <a href="./index.html#projects">Projects</a>
+        <a class="current" href="./blogs.html">Blogs</a>
+        <a href="./index.html#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="article-hero panel">
+        <div class="article-hero-copy reveal">
+          <p class="eyebrow">Reverse Engineering</p>
+          <div class="article-meta-line">
+            <span>AI Security</span>
+            <span>Interpretability</span>
+            <span>14 min read</span>
+            <span>December 2026</span>
+          </div>
+          <h1>
+            Reverse engineering AI: what a model gives away from the outside, and what it reveals inside.
+          </h1>
+          <p class="lead">
+            You can learn a surprising amount about a model just by asking it questions, and even more
+            by opening up its weights. This is a plain-language tour of both directions, the research
+            behind them, and how model owners protect themselves.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary interactive" href="#article-body">Start Reading</a>
+            <a class="button secondary interactive" href="./blogs.html">Back To Blogs</a>
+          </div>
+          <div class="article-signal-strip reveal">
+            <article>
+              <span>Outside-In</span>
+              <strong>Queries Leak Secrets</strong>
+            </article>
+            <article>
+              <span>Inside-Out</span>
+              <strong>Weights Become Features</strong>
+            </article>
+            <article>
+              <span>Owner's Job</span>
+              <strong>Expose Less, Watch More</strong>
+            </article>
+          </div>
+        </div>
+
+        <div class="article-hero-visual panel reveal tilt-card">
+          <img src="./assets/blogs/reverse-engineering-hero.svg" alt="Two faces of reverse engineering AI: a black box probed with queries on the left, and an open network with a highlighted feature on the right" class="featured-visual" />
+        </div>
+      </section>
+
+      <section class="article-layout section" id="article-body">
+        <aside class="article-sidebar panel reveal">
+          <p class="eyebrow">Quick Take</p>
+          <h2>What this article explains</h2>
+          <ul class="article-points">
+            <li>From the outside, API outputs can leak model behavior, internal sizes, training data, and hidden prompts.</li>
+            <li>From the inside, interpretability turns weights and activations into readable features and circuits.</li>
+            <li>Owners defend by exposing less, watching query patterns, and training with privacy in mind.</li>
+          </ul>
+          <div class="article-tags">
+            <span>Model Extraction</span>
+            <span>Memorization</span>
+            <span>Interpretability</span>
+          </div>
+        </aside>
+
+        <article class="article-body panel reveal">
+          <div class="article-prose">
+            <div class="article-spotlight-grid">
+              <article class="article-spotlight">
+                <span>01</span>
+                <strong>Black box</strong>
+                <p>Only prompts in and answers out. Everything else has to be inferred.</p>
+              </article>
+              <article class="article-spotlight">
+                <span>02</span>
+                <strong>White box</strong>
+                <p>Full access to weights and activations. The puzzle is making sense of them.</p>
+              </article>
+              <article class="article-spotlight">
+                <span>03</span>
+                <strong>Defense</strong>
+                <p>Every number an API returns is a clue. Owners choose which clues to give.</p>
+              </article>
+            </div>
+
+            <p>
+              Imagine you eat a biryani at a restaurant and it is so good that you go home and try to
+              recreate it. You taste carefully. Is that saffron or food colour? Kewra water? How long
+              was the rice soaked? After enough tasting and enough attempts, your version starts to
+              come close. You never saw the recipe, but you reconstructed a lot of it.
+            </p>
+
+            <p>
+              Now imagine a different situation: the chef leaves their notebook open on the counter.
+              You can read every step, every quantity, every note in the margin. The problem changes
+              completely. You are no longer guessing. You are trying to understand what you are reading.
+            </p>
+
+            <p>
+              That is the clearest way I know to explain reverse engineering in AI. There are two faces.
+              <strong>Outside-in</strong> is tasting the dish: you only see what the model outputs, and you
+              infer the rest. <strong>Inside-out</strong> is reading the chef's notebook: you have the weights,
+              but billions of numbers do not explain themselves. I will keep coming back to this kitchen,
+              because it makes both sides feel less mysterious.
+            </p>
+
+            <h2>Why reverse engineering a model is different from reverse engineering software</h2>
+            <p>
+              In classic software, reverse engineering means taking a compiled program and recovering its
+              logic: disassembling a binary, reading the instructions, rebuilding the control flow. The
+              logic was written by a human, so once you decode it, it reads like a program.
+            </p>
+
+            <p>
+              A neural network has no such source code. Its behaviour lives in learned weights, which are
+              just large matrices of floating-point numbers. Even the people who trained the model did not
+              write that logic by hand. So "reverse engineering" in ML splits into two different questions:
+              <em>what can I recover about this model if I can only query it?</em> and <em>if I can see every
+              weight, can I explain what it is doing?</em>
+            </p>
+
+            <div class="article-inline-visual article-inline-split">
+              <div class="article-inline-copy">
+                <p class="eyebrow">Outside-In</p>
+                <h3>Send queries, watch the answers, infer what is hidden.</h3>
+                <p>
+                  A black-box setting means you can call the model, usually through an API, but you cannot
+                  see its weights, its training data, or its system prompt. All you get is text, and sometimes
+                  logprobs (the log-probabilities the model assigned to each candidate next token).
+                </p>
+                <p>
+                  The surprising lesson of the last decade of research is that those outputs carry far more
+                  information than they look like they do. With enough queries, they can leak a copy of the
+                  behaviour, pieces of the training data, and the hidden instructions.
+                </p>
+              </div>
+              <div class="article-inline-image-wrap">
+                <img src="./assets/blogs/reverse-engineering-black-box.svg" alt="Outside-in diagram: a prober sends many prompts to a model API with hidden weights, sees text and logprobs, and tries to recover a copy of the behavior, training data, and hidden instructions" class="article-inline-image" />
+              </div>
+              <div class="diagram-notes">
+                <p><strong>Query:</strong> Send many carefully chosen prompts to the model.</p>
+                <p><strong>Observe:</strong> Record the text, scores, and logprobs that come back.</p>
+                <p><strong>Infer:</strong> Look for patterns that only make sense if something is true inside.</p>
+                <p><strong>Recover:</strong> Rebuild behaviour, internal sizes, data, or hidden prompts.</p>
+              </div>
+            </div>
+
+            <h2>Outside-in, part 1: stealing the model's behaviour</h2>
+            <p>
+              The idea that you could copy a model through its API was put on solid ground by Tramèr and
+              colleagues in 2016, in <em>Stealing Machine Learning Models via Prediction APIs</em>. They looked
+              at machine-learning-as-a-service platforms that returned a prediction plus a confidence score.
+            </p>
+
+            <p>
+              Their key observation is easy to feel with a small example. A logistic regression model on
+              d input features has d weights and one bias, so d + 1 unknowns. Every query that returns an
+              exact confidence value gives you one equation. Collect around d + 1 well-chosen equations and
+              you can solve for the parameters. The paper showed near-perfect extraction for logistic
+              regression, neural networks, and decision trees, and showed that even without confidence
+              scores, extraction was still possible, just more expensive.
+            </p>
+
+            <p>
+              In the kitchen analogy, confidence scores are like the restaurant telling you the exact
+              grams of salt every time you taste. The more precise the feedback, the faster you rebuild
+              the recipe.
+            </p>
+
+            <h3>The 2024 result that hit production LLMs</h3>
+            <p>
+              For years, people assumed this only worked on small models. Then Carlini and thirteen
+              co-authors published <em>Stealing Part of a Production Language Model</em> (2024). They
+              recovered the <strong>embedding projection layer</strong> of real black-box models. This is the last
+              layer of a transformer: it takes the model's internal hidden vector (say 2,048 numbers) and
+              projects it onto the whole vocabulary to produce one logit per token.
+            </p>
+
+            <p>
+              The intuition is linear algebra, not magic. The vocabulary might have 50,000 or more tokens,
+              but every logit vector the model produces is made from a hidden vector of a much smaller size h.
+              So all those huge output vectors secretly live inside an h-dimensional space. If you collect
+              enough of them and measure how many independent directions they span, the answer reveals h.
+              Push further and you recover the projection matrix itself, up to symmetries.
+            </p>
+
+            <p>
+              For under $20 of queries, the team recovered the full projection matrix of OpenAI's Ada and
+              Babbage models and confirmed their hidden sizes were 1,024 and 2,048. They also recovered the
+              hidden dimension of gpt-3.5-turbo and estimated that the full matrix would cost under $2,000.
+              Importantly, they disclosed this responsibly first, and the affected providers changed their
+              APIs before publication. That is what good security research looks like.
+            </p>
+
+            <div class="article-quote">
+              <p>Every number an API returns is a clue. Logprobs are not just a developer feature; they are a window into the model's last layer.</p>
+            </div>
+
+            <h3>Distillation: copying by imitation</h3>
+            <p>
+              The cheaper, more common form of "stealing" is not about exact weights at all. Knowledge
+              distillation means training a smaller "student" model to imitate a larger "teacher" model's
+              outputs. It is a normal, useful technique when you own both models.
+            </p>
+
+            <p>
+              It becomes a problem when the teacher belongs to someone else. Stanford's Alpaca (2023) is the
+              famous example: a LLaMA 7B model fine-tuned on 52,000 instruction-following examples generated
+              by an OpenAI model, which picked up a lot of the teacher's style cheaply. This is why major
+              providers' terms of use forbid using their outputs to build competing models. Technically you
+              can taste the dish as many times as you pay for. Contractually, you agreed not to open a rival
+              restaurant with what you learned.
+            </p>
+
+            <h2>Outside-in, part 2: what the model remembers</h2>
+            <p>
+              The second thing an outsider can go after is the training data. A model is supposed to learn
+              general patterns, but large models also <strong>memorize</strong>, meaning they can reproduce
+              specific training text word for word.
+            </p>
+
+            <p>
+              Carlini et al. showed this clearly in 2021 with <em>Extracting Training Data from Large Language
+              Models</em>. Working on GPT-2, they generated large numbers of samples, then ranked them by how
+              suspiciously confident the model was about each one. The top candidates included hundreds of
+              verbatim training sequences: names, phone numbers, email addresses, code, and even 128-bit UUIDs.
+              Some appeared in only one document in the training set. Their most worrying finding was that
+              larger models memorized more, not less.
+            </p>
+
+            <p>
+              Later work by Nasr and colleagues (2023) pushed this into production chat models, showing that
+              unusual prompts could make an aligned model "diverge" from chat behaviour and start emitting
+              memorized text. The lesson is that alignment training changes how a model talks, not
+              necessarily what it remembers.
+            </p>
+
+            <h3>Membership inference and model inversion</h3>
+            <p>
+              Sometimes the question is smaller. <strong>Membership inference</strong> asks: was this exact
+              record in the training set? Shokri et al. (2017) showed that models often behave slightly
+              differently on data they trained on, typically being more confident. They trained "shadow
+              models" to learn that difference and used it to guess membership, including on a hospital
+              discharge dataset. If the record is medical, just knowing "this person was in the dataset"
+              is already a privacy leak.
+            </p>
+
+            <p>
+              <strong>Model inversion</strong> goes the other direction: given a label, reconstruct what a
+              typical input for it looks like. Fredrikson, Jha, and Ristenpart (2015) used a face recognition
+              model's confidence scores to reconstruct recognizable images of people it was trained to
+              identify. In kitchen terms, membership inference asks "did they use my grandmother's recipe?"
+              and inversion asks "show me what the dish called 'house special' must contain."
+            </p>
+
+            <h2>Outside-in, part 3: hidden prompts and model identity</h2>
+            <p>
+              Most AI apps are a base model plus a <strong>system prompt</strong>, the hidden instructions
+              that set the persona, rules, and sometimes business logic. System prompt extraction means
+              getting the model to reveal those instructions. It usually works through the same tricks as
+              prompt injection, which my companion piece on <a class="interactive" href="./blog-ai-security.html">AI security and the OWASP LLM Top 10</a>
+              covers in depth, so I will not repeat them here. The key mindset: treat a system prompt as
+              something that will eventually leak, and never put secrets like API keys in it.
+            </p>
+
+            <p>
+              A related question is <strong>fingerprinting</strong>: which model is behind this app? Different
+              model families leave traces. Tokenizers split rare words differently, models have different
+              knowledge cut-off dates, refusal messages have recognizable styles, and if logprobs are exposed,
+              their statistical shape can be distinctive. None of these is proof on its own, but together they
+              often narrow it down. For a security reviewer this matters, because knowing the model tells you
+              which known weaknesses to test for.
+            </p>
+
+            <h2>Inside-out: reading the chef's notebook</h2>
+            <p>
+              Now flip the situation. You have the weights, maybe an open model you downloaded, or your own
+              model in a lab. This is where reverse engineering becomes <strong>mechanistic interpretability</strong>:
+              the effort to explain a network's behaviour in terms of the internal computations that produce it.
+            </p>
+
+            <p>
+              The first obstacle is that individual neurons are often confusing. A neuron is one number in a
+              layer's output, and you might hope each one means one thing. In practice many neurons are
+              <strong>polysemantic</strong>: Anthropic described a neuron in a small model that responded to
+              academic citations, English dialogue, HTTP requests, and Korean text all at once.
+            </p>
+
+            <p>
+              The leading explanation is <strong>superposition</strong>: a network represents more independent
+              features than it has neurons, by giving each feature its own direction, a particular combination
+              of many neurons. A <strong>feature</strong> here means a property of the input the model tracks,
+              like "this is Python code" or "this mentions a bridge." It is like a chef's notebook written in
+              shorthand where each symbol means several things depending on context.
+            </p>
+
+            <div class="article-inline-visual article-inline-split">
+              <div class="article-inline-copy">
+                <p class="eyebrow">Inside-Out</p>
+                <h3>Turn tangled activations into features, features into circuits, and test them.</h3>
+                <p>
+                  Activations are the intermediate numbers a model computes for a given input. On their own
+                  they are dense and tangled. Interpretability tools try to rewrite them in a vocabulary humans
+                  can read.
+                </p>
+                <p>
+                  The key step is that an explanation is only trusted when you can intervene: turn a feature
+                  up or down, swap an activation, and see the behaviour change in the predicted way.
+                </p>
+              </div>
+              <div class="article-inline-image-wrap">
+                <img src="./assets/blogs/reverse-engineering-interpretability.svg" alt="Inside-out diagram: dense activations are decomposed into sparse readable features, connected into circuits, and tested by steering features up or down" class="article-inline-image" />
+              </div>
+              <div class="diagram-notes">
+                <p><strong>Activations:</strong> Record the internal numbers for many inputs.</p>
+                <p><strong>Features:</strong> Decompose them into sparse, readable directions.</p>
+                <p><strong>Circuits:</strong> Trace how features and heads connect to produce behaviour.</p>
+                <p><strong>Steer:</strong> Intervene on a feature to confirm it really causes the effect.</p>
+              </div>
+            </div>
+
+            <h3>Sparse autoencoders: a dictionary for the shorthand</h3>
+            <p>
+              A <strong>sparse autoencoder</strong> (SAE) is a small network trained to rebuild a layer's
+              activations through a much wider hidden layer, under a penalty that forces only a few hidden units
+              to be active at once. That wide, sparse layer acts like a dictionary: each entry tends to be one
+              clean feature. This approach is also called dictionary learning.
+            </p>
+
+            <p>
+              In <em>Towards Monosemanticity</em> (2023), Anthropic took a one-layer transformer with a
+              512-neuron MLP layer and trained SAEs with anywhere from 512 to 131,072 features. Their detailed
+              analysis focused on a run with 4,096 features, and many of them were strikingly specific: features
+              for DNA sequences, Arabic script, base64 strings, and so on. Five hundred confusing neurons
+              became thousands of mostly understandable features.
+            </p>
+
+            <p>
+              In <em>Scaling Monosemanticity</em> (2024), they applied the same idea to the middle layer of
+              Claude 3 Sonnet, a production model, with SAEs of roughly 1 million, 4 million, and 34 million
+              features. They found abstract, multilingual, multimodal features, including some relevant to
+              safety such as deception, sycophancy, and dangerous content. Most famously, they found a Golden
+              Gate Bridge feature. When they clamped it to a high value during the forward pass, the model
+              started bringing up the bridge in unrelated answers, even describing itself as the bridge.
+            </p>
+
+            <h3>Circuits, probes, patching, and steering</h3>
+            <p>
+              Features tell you <em>what</em> the model represents. <strong>Circuits</strong> tell you
+              <em>how</em> pieces work together. The classic example is the <strong>induction head</strong>,
+              studied by Olsson et al. (2022). It is a pair of attention heads: one notes which token came
+              before each position, and the other uses that to find an earlier occurrence of the current
+              token and copy what followed it. Pattern: if "Harry Potter" appeared earlier, then after the next
+              "Harry" the model predicts "Potter." The paper argues these heads may drive a large share of
+              in-context learning.
+            </p>
+
+            <p>
+              Three more tools round out the inside-out kit:
+            </p>
+
+            <ul class="article-points">
+              <li><strong>Probing:</strong> train a simple classifier (often linear) on activations to test whether some information, like sentiment or truthfulness, is readable at a layer. A probe shows information is present, not that the model uses it.</li>
+              <li><strong>Activation patching:</strong> run the model on a clean input and a corrupted one, then copy one component's activation from the clean run into the corrupted run. If the right answer comes back, that component matters causally.</li>
+              <li><strong>Steering vectors:</strong> add a direction to the activations during a forward pass to push behaviour, such as more formal or less sycophantic. Golden Gate Claude was steering with an SAE feature.</li>
+            </ul>
+
+            <p>
+              Why care? Because this is how we move from "the model seems fine on our test set" to "we can
+              see what it is computing." For safety, that means a chance to detect deception-related features or
+              memorized secrets. For everyday debugging, it means finding why a model fails rather than just
+              adding more training data and hoping.
+            </p>
+
+            <h2>Reverse engineering the artifacts themselves</h2>
+            <p>
+              There is a humbler, very practical layer of inside-out work: reading the files a model ships with.
+              A typical Hugging Face model folder contains a <code>config.json</code>, which openly lists the
+              hidden size, number of layers, attention heads, and vocabulary size. The tokenizer files reveal the
+              vocabulary, merge rules, and special tokens such as chat-template markers. Just reading these tells
+              you the architecture family and how text is split before the model ever sees it.
+            </p>
+
+            <p>
+              I learned to appreciate this while building
+              <a class="interactive" href="https://github.com/SAIKIRANPATNANA/GENAI_PROJECTS/tree/main/pskgpt-via-transformers" target="_blank" rel="noreferrer">PSKGPT</a>,
+              my GPT-style transformer written from scratch in PyTorch with its own BPE tokenizer, causal attention,
+              RMSNorm, and SwiGLU. Once you have written those pieces yourself, a config file stops being a list of
+              numbers and starts reading like a blueprint.
+            </p>
+
+            <p>
+              The weight file format matters for safety too. PyTorch's traditional format is built on Python's
+              <strong>pickle</strong>, and loading a pickle can execute arbitrary code. Hugging Face's own documentation
+              warns about this. <strong>Safetensors</strong> was designed to fix it: a small JSON header describing
+              each tensor's name, shape, and data type, followed by raw bytes. No code runs on load. Recent PyTorch
+              versions also default <code>torch.load</code> to a weights-only mode. When you reverse engineer an
+              unknown model file, open it as data, never as a program.
+            </p>
+
+            <h2>How model owners defend</h2>
+            <p>
+              If you run a model behind an API, the outside-in research gives you a clear checklist. I think of it
+              as deciding how much of the recipe each tasting gives away:
+            </p>
+
+            <ol class="article-steps">
+              <li><strong>Expose less.</strong> Return logprobs only when needed, cap how many top tokens are shown, and think carefully before combining logprobs with features like logit bias. Carlini et al. specifically discuss these as mitigations.</li>
+              <li><strong>Add friction.</strong> Rate limits and per-key quotas make large-scale extraction slow and expensive. This is the layer my <a class="interactive" href="https://github.com/SAIKIRANPATNANA/GENAI_PROJECTS/tree/main/llm_gateways" target="_blank" rel="noreferrer">LLM Gateways</a> project focuses on.</li>
+              <li><strong>Perturb carefully.</strong> Rounding or adding small noise to returned scores reduces how much each answer reveals, at some cost to honest users.</li>
+              <li><strong>Watch query patterns.</strong> Extraction traffic often looks unnatural: huge volumes, systematic coverage of the input space, or near-duplicate prompts. Monitoring can flag it.</li>
+              <li><strong>Mark your outputs and models.</strong> Watermarking hides a statistical signal in generated text, and fingerprinting plants a verifiable signature in a model, so copies can be detected later.</li>
+              <li><strong>Train with privacy in mind.</strong> Deduplicate training data, scrub personal information, and where the stakes justify it, use differential privacy, which mathematically limits how much any single record can influence the model.</li>
+              <li><strong>Assume the prompt leaks.</strong> Keep secrets out of system prompts and add output rails. In <a class="interactive" href="https://github.com/SAIKIRANPATNANA/GENAI_PROJECTS/tree/main/ai_guardrails" target="_blank" rel="noreferrer">AI Guardrails</a> and in Maaya, this portfolio's assistant, the backend has a privacy rail and a prompt-injection rail for exactly this reason.</li>
+            </ol>
+
+            <p>
+              None of these is perfect alone. Defense here is layered: each step makes the dish harder to copy,
+              and together they make it uneconomical.
+            </p>
+
+            <h2>The ethical and legal line</h2>
+            <p>
+              The same technique can be research or theft depending on intent, permission, and what you do with
+              the result. Probing your own models, auditing open-weight models, or studying an API under a
+              disclosure agreement is how this field moves forward. The 2024 production-model paper is a model
+              example: the researchers informed the providers, waited for fixes, and withheld details that
+              would have caused harm.
+            </p>
+
+            <p>
+              Crossing the line looks like extracting a commercial model to resell it, harvesting personal data
+              from memorization, or ignoring terms of service you agreed to. My personal rule is simple: if I
+              would be uncomfortable describing what I did to the model's owner, I should not do it, and if I
+              find a real weakness, the owner hears about it before anyone else.
+            </p>
+
+            <div class="article-contrast-grid">
+              <article class="article-contrast-card">
+                <p class="eyebrow">Outside-In</p>
+                <h3>Tasting The Dish</h3>
+                <p>Black-box queries, logprobs, and statistics to recover behaviour, sizes, data, or hidden prompts.</p>
+              </article>
+              <article class="article-contrast-card">
+                <p class="eyebrow">Inside-Out</p>
+                <h3>Reading The Notebook</h3>
+                <p>White-box weights and activations turned into features, circuits, and testable explanations.</p>
+              </article>
+            </div>
+
+            <h2>My takeaway</h2>
+            <p>
+              What finally made this click for me is that both faces of reverse engineering answer the same
+              question from opposite ends: <em>what does this model actually contain?</em> Outside-in work shows
+              that a model's outputs leak its internals, from layer sizes to memorized phone numbers.
+              Inside-out work shows that those internals, once decoded, are not random. They are full of
+              meaningful features and mechanisms we can name, test, and even steer.
+            </p>
+
+            <p>
+              For builders, the practical lesson is to treat every output as a potential clue and every weight
+              file as untrusted input. For learners, the exciting lesson is that models are not hopelessly
+              opaque. With the right tools, you can taste the dish and read the notebook, and each makes the
+              other easier to understand.
+            </p>
+
+            <h2>Quick recap</h2>
+            <ul class="article-points">
+              <li>Model extraction copies behaviour from API outputs; logprobs can even reveal the final layer.</li>
+              <li>Memorization, membership inference, and inversion can leak training data.</li>
+              <li>System prompts and model identity are often recoverable, so do not hide secrets there.</li>
+              <li>Sparse autoencoders turn tangled neurons into readable features; circuits explain how they combine.</li>
+              <li>Load weights as data (safetensors), and defend APIs with layered controls.</li>
+            </ul>
+
+            <div class="article-comparison panel">
+              <div class="section-heading">
+                <p class="eyebrow">Comparison Table</p>
+                <h2>Outside-In vs Inside-Out Reverse Engineering</h2>
+              </div>
+              <div class="article-table-wrap">
+                <table class="article-table">
+                  <thead>
+                    <tr>
+                      <th>Aspect</th>
+                      <th>Outside-In (Black Box)</th>
+                      <th>Inside-Out (White Box)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Access needed</td>
+                      <td>Only queries and outputs, often through an API.</td>
+                      <td>Weights and activations, usually an open or own model.</td>
+                    </tr>
+                    <tr>
+                      <td>Kitchen analogy</td>
+                      <td>Tasting the dish to guess the recipe.</td>
+                      <td>Reading the chef's notebook and decoding the shorthand.</td>
+                    </tr>
+                    <tr>
+                      <td>Typical goals</td>
+                      <td>Copy behaviour, recover layer sizes, extract data, leak prompts.</td>
+                      <td>Find features, trace circuits, explain and steer behaviour.</td>
+                    </tr>
+                    <tr>
+                      <td>Key techniques</td>
+                      <td>Extraction, distillation, membership inference, inversion, fingerprinting.</td>
+                      <td>Sparse autoencoders, probing, activation patching, steering vectors.</td>
+                    </tr>
+                    <tr>
+                      <td>Landmark work</td>
+                      <td>Tramèr 2016, Carlini 2021, Carlini 2024.</td>
+                      <td>Induction heads 2022, Towards and Scaling Monosemanticity.</td>
+                    </tr>
+                    <tr>
+                      <td>Main risk</td>
+                      <td>IP theft and privacy leaks.</td>
+                      <td>Misleading explanations; unsafe loading of untrusted files.</td>
+                    </tr>
+                    <tr>
+                      <td>Main value</td>
+                      <td>Shows owners what their API really reveals.</td>
+                      <td>Makes debugging and safety auditing possible.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="article-faq panel">
+              <div class="section-heading">
+                <p class="eyebrow">FAQs</p>
+                <h2>Questions a reader may naturally have</h2>
+              </div>
+
+              <details class="faq-item" open>
+                <summary>1. Can someone really steal a large model like GPT through its API?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Not the whole thing. The 2024 attack recovered only the final projection layer and hidden size,
+                    which is real but limited. What is far easier is copying behaviour through distillation, which is
+                    why provider terms forbid using outputs to train competitors.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>2. Why are logprobs so sensitive?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Logprobs are precise numbers computed directly from the final layer. Text output gives you one
+                    token; logprobs give you a measurement of many. More precise feedback per query means fewer
+                    queries are needed to infer internal structure.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>3. Is memorization a bug or a feature?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Some memorization is needed, like facts and famous quotes. The problem is memorizing rare,
+                    sensitive strings such as phone numbers or keys. Deduplication, data scrubbing, and differential
+                    privacy reduce the risky kind.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>4. What is the difference between a neuron and a feature?</summary>
+                <div class="faq-answer">
+                  <p>
+                    A neuron is a single unit the architecture defines. A feature is a concept the model tracks,
+                    usually stored as a direction across many neurons. Because of superposition, one neuron can be part
+                    of many features, which is why sparse autoencoders are used to separate them.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>5. Can I start doing interpretability as a student?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Yes. Small open models and your own toy transformers are the perfect playground. Start by reading
+                    configs and tokenizers, then try probing or activation patching on a tiny model before attempting
+                    sparse autoencoders.
+                  </p>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>6. Is it illegal to probe a model's API?</summary>
+                <div class="faq-answer">
+                  <p>
+                    Normal use is fine. Systematic extraction or training competitors on outputs usually violates
+                    terms of service, and harvesting personal data can break privacy law. For genuine research, get
+                    permission or follow a responsible disclosure process.
+                  </p>
+                </div>
+              </details>
+            </div>
+
+            <div class="article-quiz panel">
+              <div class="section-heading">
+                <p class="eyebrow">Quick Quiz</p>
+                <h2>Check your understanding</h2>
+              </div>
+
+              <div class="quiz-progress">
+                <span class="quiz-progress-copy" id="quiz-progress-copy">Question 1 of 6</span>
+                <div class="quiz-progress-track" aria-hidden="true">
+                  <span class="quiz-progress-fill" id="quiz-progress-fill"></span>
+                </div>
+              </div>
+
+              <div class="quiz-list">
+                <section class="quiz-card" data-quiz-type="choice" data-answer="embedding">
+                  <p class="quiz-label">1. Code-style fill</p>
+                  <div class="quiz-code-block">
+                    <code>Carlini et al. (2024) recovered the <span class="quiz-blank">_____</span> projection layer of production LLMs.</code>
+                  </div>
+                  <div class="quiz-chip-row">
+                    <button class="quiz-chip interactive" type="button" data-value="dropout">dropout</button>
+                    <button class="quiz-chip interactive" type="button" data-value="embedding">embedding</button>
+                    <button class="quiz-chip interactive" type="button" data-value="attention">attention</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="mcq" data-answer="was-record-in-training">
+                  <p class="quiz-label">2. MCQ</p>
+                  <p class="quiz-question">Membership inference tries to answer:</p>
+                  <div class="quiz-options">
+                    <button class="quiz-option interactive" type="button" data-value="which-model">Which model is behind this app?</button>
+                    <button class="quiz-option interactive" type="button" data-value="was-record-in-training">Was this exact record in the training set?</button>
+                    <button class="quiz-option interactive" type="button" data-value="what-system-prompt">What does the system prompt say?</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card quiz-match" data-quiz-type="match">
+                  <p class="quiz-label">3. Match the technique to its goal</p>
+                  <div class="match-grid">
+                    <div class="match-row">
+                      <span>Model extraction</span>
+                      <select class="match-select" data-answer="copy">
+                        <option value="">Choose</option>
+                        <option value="copy">Copy behaviour or parameters</option>
+                        <option value="features">Find readable features</option>
+                        <option value="membership">Detect training records</option>
+                      </select>
+                    </div>
+                    <div class="match-row">
+                      <span>Sparse autoencoder</span>
+                      <select class="match-select" data-answer="features">
+                        <option value="">Choose</option>
+                        <option value="copy">Copy behaviour or parameters</option>
+                        <option value="features">Find readable features</option>
+                        <option value="membership">Detect training records</option>
+                      </select>
+                    </div>
+                    <div class="match-row">
+                      <span>Shadow models</span>
+                      <select class="match-select" data-answer="membership">
+                        <option value="">Choose</option>
+                        <option value="copy">Copy behaviour or parameters</option>
+                        <option value="features">Find readable features</option>
+                        <option value="membership">Detect training records</option>
+                      </select>
+                    </div>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="choice" data-answer="features">
+                  <p class="quiz-label">4. Fill the blank</p>
+                  <p class="quiz-question">Superposition means a network represents more <strong>_____</strong> than it has neurons.</p>
+                  <div class="quiz-chip-row">
+                    <button class="quiz-chip interactive" type="button" data-value="features">features</button>
+                    <button class="quiz-chip interactive" type="button" data-value="layers">layers</button>
+                    <button class="quiz-chip interactive" type="button" data-value="tokens">tokens</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="mcq" data-answer="safetensors">
+                  <p class="quiz-label">5. Safe loading</p>
+                  <p class="quiz-question">Which weight format loads without executing code?</p>
+                  <div class="quiz-options">
+                    <button class="quiz-option interactive" type="button" data-value="pickle">A pickle-based .bin file</button>
+                    <button class="quiz-option interactive" type="button" data-value="safetensors">Safetensors</button>
+                    <button class="quiz-option interactive" type="button" data-value="python-script">A Python script that builds the weights</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+
+                <section class="quiz-card" data-quiz-type="mcq" data-answer="limit-logprobs">
+                  <p class="quiz-label">6. Defense check</p>
+                  <p class="quiz-question">Which step most directly weakens logprob-based extraction?</p>
+                  <div class="quiz-options">
+                    <button class="quiz-option interactive" type="button" data-value="longer-prompt">A longer system prompt</button>
+                    <button class="quiz-option interactive" type="button" data-value="limit-logprobs">Limiting or perturbing returned logprobs</button>
+                    <button class="quiz-option interactive" type="button" data-value="bigger-model">Switching to a bigger model</button>
+                  </div>
+                  <p class="quiz-feedback" aria-live="polite"></p>
+                </section>
+              </div>
+
+              <div class="quiz-controls">
+                <button class="button secondary interactive quiz-prev" type="button" disabled>Previous</button>
+                <button class="button primary interactive quiz-next" type="button">Next Question</button>
+              </div>
+
+              <section class="quiz-summary panel" id="quiz-summary" hidden>
+                <p class="eyebrow">Quiz Complete</p>
+                <h3>You scored <span id="quiz-score">0</span>/<span id="quiz-total">6</span></h3>
+                <p class="quiz-summary-copy" id="quiz-summary-copy">
+                  Nice work. Here are the correct answers for a quick revision.
+                </p>
+                <ol class="quiz-answer-list">
+                  <li><strong>Q1:</strong> embedding</li>
+                  <li><strong>Q2:</strong> Was this exact record in the training set?</li>
+                  <li><strong>Q3:</strong> Model extraction = copy behaviour or parameters, Sparse autoencoder = find readable features, Shadow models = detect training records</li>
+                  <li><strong>Q4:</strong> features</li>
+                  <li><strong>Q5:</strong> Safetensors</li>
+                  <li><strong>Q6:</strong> Limiting or perturbing returned logprobs</li>
+                </ol>
+                <div class="quiz-controls quiz-controls-summary">
+                  <button class="button secondary interactive quiz-restart" type="button">Try Again</button>
+                  <a class="button primary interactive" href="#references">Jump To References</a>
+                </div>
+              </section>
+            </div>
+
+            <div class="article-source-box" id="references">
+              <p class="eyebrow">References</p>
+              <p class="article-reference-note">
+                These are the primary sources I read to write this article. The papers are worth opening even if you only read the abstracts and figures.
+              </p>
+              <ul class="article-sources">
+                <li>
+                  <span class="source-badge">Paper</span>
+                  <a class="interactive" href="https://arxiv.org/abs/1609.02943" target="_blank" rel="noreferrer">Tramèr et al. (2016), Stealing Machine Learning Models via Prediction APIs</a>
+                </li>
+                <li>
+                  <span class="source-badge">Paper</span>
+                  <a class="interactive" href="https://arxiv.org/abs/2403.06634" target="_blank" rel="noreferrer">Carlini et al. (2024), Stealing Part of a Production Language Model</a>
+                </li>
+                <li>
+                  <span class="source-badge">Paper</span>
+                  <a class="interactive" href="https://arxiv.org/abs/2012.07805" target="_blank" rel="noreferrer">Carlini et al. (2021), Extracting Training Data from Large Language Models</a>
+                </li>
+                <li>
+                  <span class="source-badge">Paper</span>
+                  <a class="interactive" href="https://arxiv.org/abs/1610.05820" target="_blank" rel="noreferrer">Shokri et al. (2017), Membership Inference Attacks against Machine Learning Models</a>
+                </li>
+                <li>
+                  <span class="source-badge">Research</span>
+                  <a class="interactive" href="https://transformer-circuits.pub/2023/monosemantic-features" target="_blank" rel="noreferrer">Anthropic (2023), Towards Monosemanticity: Decomposing Language Models With Dictionary Learning</a>
+                </li>
+                <li>
+                  <span class="source-badge">Research</span>
+                  <a class="interactive" href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noreferrer">Anthropic (2024), Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet</a>
+                </li>
+                <li>
+                  <span class="source-badge">Research</span>
+                  <a class="interactive" href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html" target="_blank" rel="noreferrer">Olsson et al. (2022), In-context Learning and Induction Heads</a>
+                </li>
+                <li>
+                  <span class="source-badge">Docs</span>
+                  <a class="interactive" href="https://huggingface.co/docs/hub/security-pickle" target="_blank" rel="noreferrer">Hugging Face Hub docs, Pickle Scanning and safetensors</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="./script.js?v=35"></script>
+  </body>
+</html>

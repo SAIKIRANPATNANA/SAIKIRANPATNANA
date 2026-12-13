@@ -1,0 +1,58 @@
+<svg width="1100" height="620" viewBox="0 0 1100 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="34" y1="34" x2="1066" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11233F"/>
+      <stop offset="1" stop-color="#0B1327"/>
+    </linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#FFC96B"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="620" rx="32" fill="#0B1327"/>
+  <rect x="34" y="34" width="1032" height="552" rx="28" fill="url(#bg)"/>
+  <g opacity="0.16">
+    <circle cx="200" cy="440" r="100" fill="#51F6D2"/>
+    <circle cx="930" cy="170" r="100" fill="#FF7CD9"/>
+  </g>
+  <text x="60" y="84" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="22" letter-spacing="4">THE DECISION LADDER</text>
+  <text x="60" y="130" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="38" font-weight="700">Climb only when the step below fails</text>
+
+  <g font-family="Manrope, sans-serif">
+    <rect x="60" y="400" width="186" height="110" rx="18" fill="#121E3B" stroke="#51F6D2" stroke-opacity="0.8"/>
+    <text x="78" y="438" fill="#51F6D2" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">1 Prompt</text>
+    <text x="78" y="468" fill="#BAC5E2" font-size="20">clear spec,</text>
+    <text x="78" y="494" fill="#BAC5E2" font-size="20">examples</text>
+
+    <rect x="258" y="345" width="186" height="165" rx="18" fill="#121E3B" stroke="#5AA6FF" stroke-opacity="0.8"/>
+    <text x="276" y="383" fill="#5AA6FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">2 RAG</text>
+    <text x="276" y="413" fill="#BAC5E2" font-size="20">fresh, private</text>
+    <text x="276" y="439" fill="#BAC5E2" font-size="20">knowledge</text>
+
+    <rect x="456" y="290" width="186" height="220" rx="18" fill="#121E3B" stroke="#FFC96B" stroke-opacity="0.8"/>
+    <text x="474" y="328" fill="#FFC96B" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">3 Workflow</text>
+    <text x="474" y="358" fill="#BAC5E2" font-size="20">tools on fixed</text>
+    <text x="474" y="384" fill="#BAC5E2" font-size="20">code paths</text>
+
+    <rect x="654" y="235" width="186" height="275" rx="18" fill="#121E3B" stroke="#FF7CD9" stroke-opacity="0.8"/>
+    <text x="672" y="273" fill="#FF7CD9" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">4 Agent</text>
+    <text x="672" y="303" fill="#BAC5E2" font-size="20">model picks</text>
+    <text x="672" y="329" fill="#BAC5E2" font-size="20">the next step</text>
+
+    <rect x="852" y="180" width="186" height="330" rx="18" fill="#121E3B" stroke="#ECF2FF" stroke-opacity="0.5"/>
+    <text x="870" y="218" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="700">5 Fine-tune</text>
+    <text x="870" y="248" fill="#BAC5E2" font-size="20">style, format,</text>
+    <text x="870" y="274" fill="#BAC5E2" font-size="20">cost at scale</text>
+
+    <g fill="#223763">
+      <rect x="474" y="440" width="150" height="14" rx="7"/>
+      <rect x="672" y="400" width="150" height="14" rx="7"/>
+      <rect x="672" y="440" width="110" height="14" rx="7"/>
+      <rect x="870" y="360" width="150" height="14" rx="7"/>
+      <rect x="870" y="400" width="120" height="14" rx="7"/>
+      <rect x="870" y="440" width="140" height="14" rx="7"/>
+    </g>
+
+    <path d="M60 538H1030" stroke="#FFC96B" stroke-width="3" stroke-linecap="round" marker-end="url(#ar)"/>
+    <text x="60" y="572" fill="#ECF2FF" font-size="20">Each step up adds cost, latency, and new ways to fail</text>
+  </g>
+</svg>

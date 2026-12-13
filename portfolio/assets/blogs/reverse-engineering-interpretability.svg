@@ -1,0 +1,73 @@
+<svg width="1100" height="620" viewBox="0 0 1100 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="620" rx="32" fill="#0B1327"/>
+  <rect x="34" y="34" width="1032" height="552" rx="28" fill="url(#bg)"/>
+  <g opacity="0.14">
+    <circle cx="300" cy="460" r="110" fill="#51F6D2"/>
+    <circle cx="900" cy="150" r="90" fill="#FF7CD9"/>
+  </g>
+  <text x="60" y="86" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="22" letter-spacing="4">INSIDE-OUT · WHITE BOX</text>
+  <text x="60" y="134" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="38" font-weight="700">Activations, features, circuits, steering</text>
+
+  <!-- 1 activations -->
+  <rect x="60" y="186" width="220" height="300" rx="24" fill="#121E3B" stroke="#223763"/>
+  <text x="170" y="228" text-anchor="middle" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="600">1. Activations</text>
+  <g fill="#5AA6FF">
+    <rect x="92" y="330" width="14" height="70" rx="4"/><rect x="114" y="300" width="14" height="100" rx="4"/>
+    <rect x="136" y="350" width="14" height="50" rx="4"/><rect x="158" y="290" width="14" height="110" rx="4"/>
+    <rect x="180" y="320" width="14" height="80" rx="4"/><rect x="202" y="340" width="14" height="60" rx="4"/>
+    <rect x="224" y="310" width="14" height="90" rx="4"/>
+  </g>
+  <text x="170" y="456" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">dense, tangled</text>
+
+  <!-- 2 features -->
+  <rect x="313" y="186" width="220" height="300" rx="24" fill="#121E3B" stroke="#223763"/>
+  <text x="423" y="228" text-anchor="middle" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="600">2. Features</text>
+  <rect x="341" y="262" width="164" height="36" rx="18" fill="#0B1327" stroke="#223763"/>
+  <text x="423" y="287" text-anchor="middle" fill="#6D7CA3" font-family="Manrope, sans-serif" font-size="20">DNA</text>
+  <rect x="341" y="310" width="164" height="36" rx="18" fill="#51F6D2"/>
+  <text x="423" y="335" text-anchor="middle" fill="#0B1327" font-family="Manrope, sans-serif" font-size="20" font-weight="700">Golden Gate</text>
+  <rect x="341" y="358" width="164" height="36" rx="18" fill="#0B1327" stroke="#223763"/>
+  <text x="423" y="383" text-anchor="middle" fill="#6D7CA3" font-family="Manrope, sans-serif" font-size="20">Python code</text>
+  <text x="423" y="456" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">sparse, readable</text>
+
+  <!-- 3 circuits -->
+  <rect x="566" y="186" width="220" height="300" rx="24" fill="#121E3B" stroke="#223763"/>
+  <text x="676" y="228" text-anchor="middle" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="600">3. Circuits</text>
+  <g stroke="#FFC96B" stroke-width="4">
+    <line x1="610" y1="290" x2="676" y2="340"/><line x1="610" y1="390" x2="676" y2="340"/>
+    <line x1="676" y1="340" x2="742" y2="300"/><line x1="676" y1="340" x2="742" y2="390"/>
+  </g>
+  <circle cx="610" cy="290" r="14" fill="#5AA6FF"/>
+  <circle cx="610" cy="390" r="14" fill="#5AA6FF"/>
+  <circle cx="676" cy="340" r="18" fill="#FFC96B"/>
+  <circle cx="742" cy="300" r="14" fill="#51F6D2"/>
+  <circle cx="742" cy="390" r="14" fill="#51F6D2"/>
+  <text x="676" y="456" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">how parts connect</text>
+
+  <!-- 4 steering -->
+  <rect x="819" y="186" width="220" height="300" rx="24" fill="#121E3B" stroke="#FF7CD9"/>
+  <text x="929" y="228" text-anchor="middle" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="24" font-weight="600">4. Steer, test</text>
+  <line x1="859" y1="290" x2="999" y2="290" stroke="#223763" stroke-width="8" stroke-linecap="round"/>
+  <line x1="859" y1="290" x2="969" y2="290" stroke="#FF7CD9" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="969" cy="290" r="14" fill="#ECF2FF"/>
+  <line x1="859" y1="360" x2="999" y2="360" stroke="#223763" stroke-width="8" stroke-linecap="round"/>
+  <line x1="859" y1="360" x2="889" y2="360" stroke="#5AA6FF" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="889" cy="360" r="14" fill="#ECF2FF"/>
+  <text x="929" y="416" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">dial a feature</text>
+  <text x="929" y="456" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="20">check cause</text>
+
+  <g stroke="#51F6D2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M284 336H308M298 326L308 336L298 346"/>
+    <path d="M537 336H561M551 326L561 336L551 346"/>
+    <path d="M790 336H814M804 326L814 336L804 346"/>
+  </g>
+
+  <text x="550" y="546" text-anchor="middle" fill="#BAC5E2" font-family="Manrope, sans-serif" font-size="21">From raw numbers to explanations you can test by intervening.</text>
+
+  <defs>
+    <linearGradient id="bg" x1="34" y1="34" x2="1066" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11213F"/>
+      <stop offset="1" stop-color="#0A1122"/>
+    </linearGradient>
+  </defs>
+</svg>

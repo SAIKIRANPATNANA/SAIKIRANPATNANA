@@ -938,7 +938,7 @@ You can ask a follow-up like "tell me more about the last one".`;
 - **LLM/RAG Systems**: RAG workflows, retrieval control, embeddings, vector DBs, grounded generation, context management
 - **LLM Evaluation**: prompt ablations, consistency testing, hallucination reduction, output validation, exact-match checks
 - **Tools**: Python, Gemini, LangChain, FAISS, Streamlit, Flask, SQLite, Tesseract OCR
-- **Problem Solving**: strong DSA depth with **700+ LeetCode solves**
+- **Problem Solving**: strong DSA depth with **750+ LeetCode solves**
 
 If you want, I can also break this down by project or explain how he uses these skills in real builds.`;
   }
@@ -1027,15 +1027,15 @@ If you want, I can also list project links by domain like GenAI, ML, CV, or NLP.
   }
 
   if (q.includes("resume") || q.includes("cv") || q.includes("achievement")) {
-    return `Sai Kiran's latest resume positions him for **Prompt Engineer / LLM Applications / Evaluation and RAG** roles. It highlights **10+ GenAI projects**, structured-output prompting, RAG control, guardrails, LLM evaluation, **Top 8 at IISc OpenHack 2025**, **700+ LeetCode solves**, and IIIT RGUKT Nuzvid CSE with **9.3 CGPA**. Open it here: [Resume](${maayaKnowledge.links.resume}).`;
+    return `Sai Kiran's latest resume positions him as a **GenAI Engineer** across LLM applications, agentic AI, production RAG, AI security, and fine-tuning. It highlights **10+ GenAI projects**, structured-output prompting, RAG control, guardrails, LLM evaluation, **Top 8 at IISc OpenHack 2025**, **750+ LeetCode solves**, and IIIT RGUKT Nuzvid CSE with **9.3 CGPA**. Open it here: [Resume](${maayaKnowledge.links.resume}).`;
   }
 
   if (q.includes("experience") || q.includes("internship")) {
-    return "He has internship experience as a Data Science Intern at NullClass Technologies, working around CV/DL experimentation and model-training workflows, and as an AI Intern at Teachnook, where he built a sentiment-analysis chatbot and explored ML/DL workflow design.";
+    return "He is currently an AI Engineer Intern at APIDC (Andhra Pradesh Industrial Development Corporation, a government NBFC), from Nov 2026 to Mar 2027. Earlier he interned as a Data Science Intern at NullClass Technologies, working around CV/DL experimentation and model-training workflows, and as an AI Intern at Teachnook, where he built a sentiment-analysis chatbot and explored ML/DL workflow design.";
   }
 
   if (q.includes("leetcode") || q.includes("dsa") || q.includes("problem solving")) {
-    return `Sai Kiran has solved **700+ LeetCode problems** and is especially strong in arrays, graphs, trees, dynamic programming, and pattern-based problem solving. DSA repo: [DSA Learning](${maayaKnowledge.links.dsa}).`;
+    return `Sai Kiran has solved **750+ LeetCode problems** and is especially strong in arrays, graphs, trees, dynamic programming, and pattern-based problem solving. DSA repo: [DSA Learning](${maayaKnowledge.links.dsa}).`;
   }
 
   if (q.includes("blood") || q.includes("report parser") || q.includes("iisc")) {
@@ -1433,14 +1433,14 @@ if (articleQuiz) {
       const answered = values.every(Boolean);
 
       if (!answered) {
-        feedback.textContent = "Match both rows before moving on.";
+        feedback.textContent = "Match every row before moving on.";
         feedback.className = "quiz-feedback wrong";
         return { answered: false, correct: false };
       }
 
       const expected = ["similarity", "hierarchy"];
-      const correct = values.every((value, index) => value === expected[index]);
-      feedback.textContent = correct ? "Great match." : "Close, but swap the approaches.";
+      const correct = selects.every((select, index) => select.value === (select.dataset.answer || expected[index]));
+      feedback.textContent = correct ? "Great match." : "Close. Check the pairs again.";
       feedback.className = `quiz-feedback ${correct ? "correct" : "wrong"}`;
       return { answered: true, correct };
     }

@@ -293,7 +293,7 @@ Beyond projects, I keep a structured set of public learning repositories that do
 - **[Programming and Math Foundations](https://github.com/SAIKIRANPATNANA/PROGRAMMING_AND_MATH_FOUNDATIONS)**: Python, statistics, probability, and the technical fundamentals that support stronger AI work
 
 ### 🧩 Problem Solving And DSA
-- **[LeetCode Profile](https://leetcode.com/u/saikiranpatnana5143/)**: solved 700+ problems with strong consistency across data structures, algorithmic patterns, optimization, and interview-style problem solving
+- **[LeetCode Profile](https://leetcode.com/u/saikiranpatnana5143/)**: solved 750+ problems with strong consistency across data structures, algorithmic patterns, optimization, and interview-style problem solving
 
 <p align="center">
   <i>Learning is not separate from building for me. It is the engine behind every stronger project I create.</i>

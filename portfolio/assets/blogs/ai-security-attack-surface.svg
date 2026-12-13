@@ -1,0 +1,67 @@
+<svg width="1100" height="620" viewBox="0 0 1100 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="620" rx="32" fill="#0B1327"/>
+  <rect x="34" y="34" width="1032" height="552" rx="28" fill="url(#bg)"/>
+  <g opacity="0.16">
+    <circle cx="550" cy="365" r="150" fill="#FF7CD9"/>
+    <circle cx="930" cy="150" r="90" fill="#5AA6FF"/>
+  </g>
+  <text x="60" y="86" fill="#FFC96B" font-family="Manrope, sans-serif" font-size="22" letter-spacing="4">ATTACK SURFACE</text>
+  <text x="60" y="132" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="40" font-weight="700">Five doors into an LLM app</text>
+
+  <g font-family="Manrope, sans-serif">
+    <rect x="60" y="168" width="300" height="120" rx="22" fill="#121E3B" stroke="#223763"/>
+    <text x="84" y="208" fill="#51F6D2" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="700">1. User input</text>
+    <text x="84" y="242" fill="#BAC5E2" font-size="20">direct injection,</text>
+    <text x="84" y="270" fill="#BAC5E2" font-size="20">jailbreaks</text>
+
+    <rect x="60" y="308" width="300" height="120" rx="22" fill="#121E3B" stroke="#223763"/>
+    <text x="84" y="348" fill="#51F6D2" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="700">2. Retrieved data</text>
+    <text x="84" y="382" fill="#BAC5E2" font-size="20">indirect injection,</text>
+    <text x="84" y="410" fill="#BAC5E2" font-size="20">poisoned RAG docs</text>
+
+    <rect x="60" y="448" width="300" height="120" rx="22" fill="#121E3B" stroke="#223763"/>
+    <text x="84" y="488" fill="#51F6D2" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="700">3. Supply chain</text>
+    <text x="84" y="522" fill="#BAC5E2" font-size="20">untrusted weights,</text>
+    <text x="84" y="550" fill="#BAC5E2" font-size="20">unsafe pickle files</text>
+
+    <rect x="420" y="270" width="260" height="190" rx="26" fill="#182A4E" stroke="#FF7CD9" stroke-width="3"/>
+    <text x="550" y="330" fill="#ECF2FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="32" font-weight="700" text-anchor="middle">LLM APP</text>
+    <text x="550" y="374" fill="#BAC5E2" font-size="20" text-anchor="middle">instructions + data</text>
+    <text x="550" y="402" fill="#BAC5E2" font-size="20" text-anchor="middle">share one channel</text>
+    <text x="550" y="436" fill="#FF7CD9" font-size="20" text-anchor="middle" font-weight="700">model + prompt</text>
+
+    <rect x="740" y="210" width="300" height="120" rx="22" fill="#121E3B" stroke="#223763"/>
+    <text x="764" y="250" fill="#5AA6FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="700">4. Tools &amp; agents</text>
+    <text x="764" y="284" fill="#BAC5E2" font-size="20">excessive agency,</text>
+    <text x="764" y="312" fill="#BAC5E2" font-size="20">risky real actions</text>
+
+    <rect x="740" y="400" width="300" height="120" rx="22" fill="#121E3B" stroke="#223763"/>
+    <text x="764" y="440" fill="#5AA6FF" font-family="Space Grotesk, Manrope, sans-serif" font-size="26" font-weight="700">5. Model output</text>
+    <text x="764" y="474" fill="#BAC5E2" font-size="20">XSS, SQLi, shell,</text>
+    <text x="764" y="502" fill="#BAC5E2" font-size="20">leaked secrets</text>
+  </g>
+
+  <g stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M362 228C392 228 392 310 414 310" stroke="#FF7CD9"/>
+    <path d="M362 368H414" stroke="#FF7CD9"/>
+    <path d="M362 508C392 508 392 420 414 420" stroke="#FF7CD9"/>
+    <path d="M686 320C712 320 712 270 734 270" stroke="#5AA6FF"/>
+    <path d="M686 410C712 410 712 460 734 460" stroke="#5AA6FF"/>
+  </g>
+  <g fill="#FF7CD9">
+    <path d="M418 310l-12-7v14z"/>
+    <path d="M418 368l-12-7v14z"/>
+    <path d="M418 420l-12-7v14z"/>
+  </g>
+  <g fill="#5AA6FF">
+    <path d="M738 270l-12-7v14z"/>
+    <path d="M738 460l-12-7v14z"/>
+  </g>
+
+  <defs>
+    <linearGradient id="bg" x1="34" y1="34" x2="1066" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11233F"/>
+      <stop offset="1" stop-color="#0B1327"/>
+    </linearGradient>
+  </defs>
+</svg>
