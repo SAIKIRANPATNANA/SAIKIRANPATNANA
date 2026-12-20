@@ -1561,21 +1561,21 @@ h1 span {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.95rem;
+  gap: 1.15rem;
   text-align: center;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
 }
 
 .contact-links a img {
-  width: 3rem;
-  height: 3rem;
+  width: 5.25rem;
+  height: 5.25rem;
   object-fit: contain;
   flex: 0 0 auto;
 }
 
 .contact-linkedin img {
-  width: 2.8rem;
-  height: 2.8rem;
+  width: 4.75rem;
+  height: 4.75rem;
 }
 
 .contact-links a span {
@@ -1962,6 +1962,16 @@ h1 span {
   .contact-links a {
     min-height: 7.5rem;
     height: auto;
+  }
+
+  .contact-links a img {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .contact-linkedin img {
+    width: 3.4rem;
+    height: 3.4rem;
   }
 
   .project-grid {
