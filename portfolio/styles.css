@@ -1472,10 +1472,12 @@ h1 span {
 
 .timeline-rail {
   position: absolute;
-  top: 8.5rem;
-  bottom: 2rem;
-  left: 3.1rem;
+  top: calc(1rem + 27px);
+  bottom: 0;
+  left: 26px;
   width: 2px;
+  z-index: 0;
+  pointer-events: none;
   background: linear-gradient(180deg, rgba(81, 246, 210, 0.8), rgba(90, 166, 255, 0.14));
   box-shadow: 0 0 18px rgba(81, 246, 210, 0.2);
 }
@@ -1486,6 +1488,8 @@ h1 span {
   gap: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
+  position: relative;
+  z-index: 1;
 }
 
 .timeline-list span {
@@ -1520,7 +1524,7 @@ h1 span {
 
 .contact {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: space-between;
   gap: 2rem;
 }
@@ -1531,22 +1535,25 @@ h1 span {
 }
 
 .contact-actions {
-  width: min(330px, 100%);
-  display: grid;
-  gap: 1rem;
+  width: min(400px, 100%);
+  display: flex;
   flex: 0 0 auto;
 }
 
 .contact-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
   width: 100%;
+  height: 100%;
 }
 
 .contact-links a {
-  min-height: 6.8rem;
-  padding: 1rem 0.9rem;
+  width: 100%;
+  height: 100%;
+  min-height: 8.5rem;
+  padding: 1.5rem 1rem;
   border-radius: 2rem;
   border: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
@@ -1554,20 +1561,21 @@ h1 span {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.7rem;
+  gap: 0.95rem;
   text-align: center;
+  font-size: 1.05rem;
 }
 
 .contact-links a img {
-  width: 2.15rem;
-  height: 2.15rem;
+  width: 3rem;
+  height: 3rem;
   object-fit: contain;
   flex: 0 0 auto;
 }
 
 .contact-linkedin img {
-  width: 2rem;
-  height: 2rem;
+  width: 2.8rem;
+  height: 2.8rem;
 }
 
 .contact-links a span {
@@ -1946,6 +1954,16 @@ h1 span {
     width: 100%;
   }
 
+  .contact-links {
+    grid-template-rows: auto;
+    height: auto;
+  }
+
+  .contact-links a {
+    min-height: 7.5rem;
+    height: auto;
+  }
+
   .project-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -2008,10 +2026,6 @@ h1 span {
   .domain-grid,
   .dsa-spotlight {
     grid-template-columns: 1fr;
-  }
-
-  .timeline-rail {
-    left: 2.3rem;
   }
 
   .timeline-list article {
